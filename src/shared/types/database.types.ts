@@ -4239,6 +4239,48 @@ export type Database = {
         };
         Relationships: [];
       };
+      role_request: {
+        Row: {
+          id: string;
+          assembly_id: string;
+          app_user_id: string;
+          role_id: string;
+          status: string;
+          requested_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          assembly_id: string;
+          app_user_id: string;
+          role_id: string;
+          status?: string;
+          requested_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          assembly_id?: string;
+          app_user_id?: string;
+          role_id?: string;
+          status?: string;
+          requested_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       role: {
         Row: {
           id: string;

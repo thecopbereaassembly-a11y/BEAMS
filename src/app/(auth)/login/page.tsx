@@ -7,9 +7,9 @@ export const metadata: Metadata = { title: "Sign in" };
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; link?: string }>;
 }) {
-  const { next } = await searchParams;
+  const { next, link } = await searchParams;
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-muted/40 p-4">
@@ -29,10 +29,20 @@ export default async function LoginPage({
           Berea English Assembly · The Church of Pentecost
         </p>
 
+        {link === "expired" && (
+          <p role="alert" className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+            That link is invalid or has expired. If you just signed up, try signing
+            in — or sign up again to get a fresh confirmation email.
+          </p>
+        )}
+
         <LoginForm next={next} />
 
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          Accounts are created by an administrator.
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          New to BEAMS?{" "}
+          <a href="/sign-up" className="font-medium text-primary underline-offset-4 hover:underline">
+            Create an account
+          </a>
         </p>
       </div>
     </main>

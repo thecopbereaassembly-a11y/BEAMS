@@ -66,6 +66,8 @@ export const LIMITS = {
   auth: { limit: 8, windowMs: 60_000 },
   /** Each accepted request sends an email, so this is far stricter than sign-in. */
   passwordReset: { limit: 3, windowMs: 15 * 60_000 },
+  /** Each sign-up sends a confirmation email and creates an account. */
+  signUp: { limit: 5, windowMs: 60 * 60_000 },
   webhook: { limit: 120, windowMs: 60_000 },
   export: { limit: 20, windowMs: 60_000 },
 } as const;

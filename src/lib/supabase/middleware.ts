@@ -6,7 +6,14 @@ import { rateLimit, clientKey, LIMITS } from "@/lib/security/rate-limit";
 import type { Database } from "@/shared/types/database.types";
 
 /** Routes reachable without a session. */
-const PUBLIC_PATHS = ["/login", "/forgot-password", "/set-password", "/auth/callback", "/api/health"];
+const PUBLIC_PATHS = [
+  "/login",
+  "/sign-up",
+  "/forgot-password",
+  "/set-password",
+  "/auth/callback",
+  "/api/health",
+];
 
 const isPublic = (pathname: string) =>
   PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -91,7 +98,7 @@ export async function updateSession(request: NextRequest) {
     return harden(NextResponse.redirect(url));
   }
 
-  if (user && pathname === "/login") {
+  if (user && (pathname === "/login" || pathname === "/sign-up")) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";

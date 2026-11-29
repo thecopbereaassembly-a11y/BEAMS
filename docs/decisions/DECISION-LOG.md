@@ -5,6 +5,24 @@ consequences. Newest at top. Status: **Accepted** unless noted.
 
 ---
 
+## ADR-011 — Self sign-up with admin approval for every role above Member
+**Status:** Accepted (post-launch, Nov 2026)
+**Decision:** People create their own account at `/sign-up`. Once their email is
+confirmed they receive the **Member** role immediately; any other role they
+tick is stored as a pending `role_request` and grants nothing until a user with
+`user.manage` approves it on the Users screen. Super Admin, Auditor and
+Reviewer cannot be requested. Admin-created accounts remain as a fallback.
+**Why:** The church asked for sign-up instead of admin-issued logins, without
+letting anyone self-appoint to an office that can see finance or pastoral data.
+**Safeguards:** Nothing is written to BEAMS before the email is confirmed; a
+login links to an existing member record only by that verified email (never by
+phone, which is unverified) and never to a record another login already owns;
+requested roles are re-filtered server-side against the role table.
+**Consequences:** Self-registered people create member records the secretary
+should verify (flagged in the record's notes). An approved role's permissions
+apply on the person's next page load (resolved live from `user_assembly_role`);
+the role label in their token catches up at the next refresh or sign-in.
+
 ## ADR-010 — Confidential domains isolated with permission-gated RLS
 **Status:** Accepted (Phase 2)
 **Decision:** Counselling, Welfare, and Finance tables use a stricter RLS pattern

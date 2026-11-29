@@ -5,9 +5,17 @@ import { getAuthContext } from "@/lib/auth/context";
 import { can } from "@/shared/rbac/can";
 import { Card, Badge, PageHeader, Alert, EmptyState } from "@/components/ui/primitives";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { listUsers, listAssignableRoles } from "@/modules/admin/users.module";
+import {
+  listUsers,
+  listAssignableRoles,
+  listPendingRoleRequests,
+} from "@/modules/admin/users.module";
 import { AddUserForm } from "@/modules/admin/add-user-form";
-import { createUserAction, toggleUserActiveAction } from "@/modules/admin/users.actions";
+import {
+  createUserAction,
+  decideRoleRequestAction,
+  toggleUserActiveAction,
+} from "@/modules/admin/users.actions";
 
 export const metadata: Metadata = { title: "Users" };
 
@@ -28,14 +36,16 @@ export default async function UsersPage() {
     );
   }
 
-  const [usersResult, rolesResult] = await Promise.all([
+  const [usersResult, rolesResult, requestsResult] = await Promise.all([
     listUsers(ctx),
     listAssignableRoles(ctx),
+    listPendingRoleRequests(ctx),
   ]);
 
   if (!usersResult.ok) return <Alert>{usersResult.error.message}</Alert>;
   const users = usersResult.data;
   const roles = rolesResult.ok ? rolesResult.data : [];
+  const requests = requestsResult.ok ? requestsResult.data : [];
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -44,11 +54,54 @@ export default async function UsersPage() {
         description={`${users.length} ${users.length === 1 ? "person has" : "people have"} access to this assembly`}
       />
 
+      {requests.length > 0 && (
+        <Card className="mb-6 border-warning/40 p-5">
+          <h2 className="text-sm font-semibold">
+            Waiting for your approval{" "}
+            <Badge tone="warning">{requests.length}</Badge>
+          </h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            These people signed up and asked for a role. They already have Member
+            access; the role below is switched on only if you approve it.
+          </p>
+          <ul className="mt-4 divide-y rounded-md border">
+            {requests.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium">
+                    {r.fullName} <span className="font-normal text-muted-foreground">asks to be</span>{" "}
+                    {r.roleName}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {r.email ?? "No email"} · requested{" "}
+                    {new Date(r.requestedAt).toLocaleDateString("en-GH", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </p>
+                </div>
+                <form action={decideRoleRequestAction} className="flex gap-2">
+                  <input type="hidden" name="requestId" value={r.id} />
+                  <Button type="submit" name="decision" value="approve" size="sm">
+                    Approve
+                  </Button>
+                  <Button type="submit" name="decision" value="decline" size="sm" variant="ghost">
+                    Decline
+                  </Button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
       <Card className="mb-6 p-5">
         <h2 className="text-sm font-semibold">Add someone</h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          Creates their login and gives you a temporary password to share. They
-          can explore straight away with whatever role you assign.
+          Most people should use the public sign-up page. Use this for someone
+          who can&apos;t — it creates their login with the roles you choose and gives
+          you a temporary password to pass on.
         </p>
         <div className="mt-4">
           <AddUserForm action={createUserAction} roles={roles} />

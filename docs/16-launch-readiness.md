@@ -70,7 +70,7 @@ These are **not optional**. Ordered by importance.
    confirm it, then **do a test restore**. A backup nobody has restored is a
    hope, not a backup.
 
-7. **Make password-reset emails actually arrive.** In the Supabase dashboard:
+7. **Make sign-up and password-reset emails actually arrive.** In the Supabase dashboard:
    - *Authentication → Emails → SMTP Settings*: connect a real sender (e.g.
      Resend). The built-in sender only delivers to the project's own team
      members, a few per hour — real users get nothing.
@@ -81,7 +81,21 @@ These are **not optional**. Ordered by importance.
      `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery&next=/set-password`.
      Without this, the default link only works in the browser that asked for
      the reset — opening the email on a phone fails.
+   - *Authentication → Emails → Templates → Confirm signup*: change the link to
+     `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email&next=/my`
+     for the same reason.
    - On Vercel, set `NEXT_PUBLIC_APP_URL` to the production address.
+
+8. **Open self sign-up** (ADR-011). Only after step 7 works:
+   - Apply the `role_request` migration: `npm run db:migrate`.
+   - *Authentication → Sign In / Providers*: turn on **Allow new users to sign
+     up** and keep **Confirm email** on. With Confirm email off, anyone could
+     register with someone else's address.
+   - Test it: sign up with a fresh address and tick a role, confirm the email,
+     check you land on *My profile* with "waiting for approval", then approve
+     it from *Admin → Users* and sign in again.
+   - Optional: `SIGNUP_ASSEMBLY_SLUG` picks the assembly sign-ups join
+     (default `berea-english`).
 
 ## 4. Known limitations (deliberate, documented)
 
@@ -125,7 +139,7 @@ curl https://<domain>/api/health     # expect 200 and "database": { ok: true }
 | Check migration status | `npm run db:status` |
 | Regenerate DB types | `npm run db:types` |
 | Inspect seeded reference data | `npm run db:inspect` |
-| Add a user | `scripts/bootstrap-admin.mjs --role <key>` |
+| Add a user | They sign up at `/sign-up`; approve extra roles in *Admin → Users*. Fallback: *Add someone* on that screen, or `scripts/bootstrap-admin.mjs --role <key>` |
 | Remove a user completely | `scripts/remove-user.mjs --email <email>` |
 | Re-verify any milestone | `scripts/verify-m<N>.mjs --email … --password …` |
 

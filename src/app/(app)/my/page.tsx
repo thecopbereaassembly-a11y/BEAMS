@@ -71,6 +71,18 @@ export default async function MyProfilePage() {
     );
   }
 
+  // Roles asked for at sign-up (RLS: own rows only).
+  const { data: pendingRequests } = await supabase
+    .from("role_request")
+    .select("role_id")
+    .eq("app_user_id", ctx.userId)
+    .eq("status", "pending");
+  const pendingRoleIds = (pendingRequests ?? []).map((r) => r.role_id);
+  const { data: pendingRoles } = pendingRoleIds.length
+    ? await supabase.from("role").select("name").in("id", pendingRoleIds)
+    : { data: [] as { name: string }[] };
+  const pendingRoleNames = (pendingRoles ?? []).map((r) => r.name);
+
   const givingTotal = (giving ?? []).reduce((sum, g) => sum + Number(g.amount), 0);
   const attended = (attendance ?? []).filter(
     (a) => a.status === "present" || a.status === "late",
@@ -94,6 +106,16 @@ export default async function MyProfilePage() {
           ) : null
         }
       />
+
+      {pendingRoleNames.length > 0 && (
+        <div className="mb-5">
+          <Alert tone="warning">
+            Waiting for the church office to approve:{" "}
+            <strong>{pendingRoleNames.join(", ")}</strong>. You have Member access
+            until then.
+          </Alert>
+        </div>
+      )}
 
       <div className="mb-5 flex flex-wrap gap-2">
         <Badge tone="success">{member.current_status.replace(/_/g, " ")}</Badge>

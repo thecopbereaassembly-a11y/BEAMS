@@ -305,7 +305,152 @@ export async function setUserRoles(
   );
   if (error) throw new Error(`Could not update roles: ${error.message}`);
 
+  await closeRequestsForGrantedRoles(ctx, appUserId, wantedIds);
+
   return ok(true);
+}
+
+// ── Role requests from self sign-up ─────────────────────────────────────────
+
+export interface PendingRoleRequest {
+  id: string;
+  appUserId: string;
+  fullName: string;
+  email: string | null;
+  roleKey: string;
+  roleName: string;
+  requestedAt: string;
+}
+
+/** Roles people asked for at sign-up that are still waiting for a decision. */
+export async function listPendingRoleRequests(
+  ctx: AuthContext,
+): Promise<Result<PendingRoleRequest[]>> {
+  requirePermission(ctx, "user.manage");
+  if (!ctx.assemblyId) return err(AppError.forbidden("No active assembly"));
+
+  const admin = createAdminClient();
+  const { data: requests, error } = await admin
+    .from("role_request")
+    .select("id, app_user_id, role_id, requested_at")
+    .eq("assembly_id", ctx.assemblyId)
+    .eq("status", "pending")
+    .order("requested_at");
+  // Non-fatal: the Users screen must still work if this list can't load
+  // (e.g. before the role_request migration has been applied).
+  if (error) return err(new AppError("internal", `Failed to load role requests: ${error.message}`));
+  if (!requests?.length) return ok([]);
+
+  const [{ data: users }, { data: roles }] = await Promise.all([
+    admin
+      .from("app_user")
+      .select("id, full_name, email")
+      .in("id", [...new Set(requests.map((r) => r.app_user_id))]),
+    admin
+      .from("role")
+      .select("id, key, name")
+      .in("id", [...new Set(requests.map((r) => r.role_id))]),
+  ]);
+  const userById = new Map((users ?? []).map((u) => [u.id, u]));
+  const roleById = new Map((roles ?? []).map((r) => [r.id, r]));
+
+  return ok(
+    requests.flatMap((r) => {
+      const user = userById.get(r.app_user_id);
+      const role = roleById.get(r.role_id);
+      if (!user || !role) return [];
+      return [
+        {
+          id: r.id,
+          appUserId: r.app_user_id,
+          fullName: user.full_name,
+          email: user.email,
+          roleKey: role.key,
+          roleName: role.name,
+          requestedAt: r.requested_at,
+        },
+      ];
+    }),
+  );
+}
+
+/**
+ * Approve or decline one pending role request. Approval is the ONLY path by
+ * which a self-registered person gains a role beyond Member.
+ */
+export async function decideRoleRequest(
+  ctx: AuthContext,
+  requestId: string,
+  approve: boolean,
+): Promise<Result<{ roleName: string; fullName: string }>> {
+  requirePermission(ctx, "user.manage");
+  if (!ctx.assemblyId) return err(AppError.forbidden("No active assembly"));
+
+  const admin = createAdminClient();
+  const { data: request } = await admin
+    .from("role_request")
+    .select("id, app_user_id, role_id, status")
+    .eq("id", requestId)
+    .eq("assembly_id", ctx.assemblyId)
+    .maybeSingle();
+  if (!request) return err(AppError.notFound("That request no longer exists."));
+  if (request.status !== "pending") {
+    return err(new AppError("conflict", "That request has already been decided."));
+  }
+
+  const [{ data: role }, { data: user }] = await Promise.all([
+    admin.from("role").select("key, name").eq("id", request.role_id).maybeSingle(),
+    admin.from("app_user").select("full_name").eq("id", request.app_user_id).maybeSingle(),
+  ]);
+  if (!role || !user) return err(AppError.notFound("That user or role no longer exists."));
+  if (role.key === "super_admin" && !ctx.isSuperAdmin) {
+    return err(AppError.forbidden("Only a Super Administrator can grant that role."));
+  }
+
+  if (approve) {
+    const { error } = await admin.from("user_assembly_role").upsert(
+      {
+        app_user_id: request.app_user_id,
+        assembly_id: ctx.assemblyId,
+        role_id: request.role_id,
+        is_primary: true,
+        is_active: true,
+        granted_by: ctx.userId,
+      },
+      { onConflict: "app_user_id,assembly_id,role_id" },
+    );
+    if (error) throw new Error(`Could not grant the role: ${error.message}`);
+  }
+
+  // Guard on status so two admins clicking at once cannot both decide it.
+  const { error: decideErr } = await admin
+    .from("role_request")
+    .update({
+      status: approve ? "approved" : "declined",
+      decided_at: new Date().toISOString(),
+      decided_by: ctx.userId,
+    })
+    .eq("id", request.id)
+    .eq("status", "pending");
+  if (decideErr) throw new Error(`Could not record the decision: ${decideErr.message}`);
+
+  return ok({ roleName: role.name, fullName: user.full_name });
+}
+
+/** Granting a role directly also settles any pending request for it. */
+async function closeRequestsForGrantedRoles(
+  ctx: AuthContext,
+  appUserId: string,
+  roleIds: string[],
+) {
+  if (!ctx.assemblyId || roleIds.length === 0) return;
+  await createAdminClient()
+    .from("role_request")
+    .update({ status: "approved", decided_at: new Date().toISOString(), decided_by: ctx.userId })
+    .eq("app_user_id", appUserId)
+    .eq("assembly_id", ctx.assemblyId)
+    .eq("status", "pending")
+    .in("role_id", roleIds);
 }
 
 /**

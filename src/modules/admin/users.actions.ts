@@ -10,6 +10,7 @@ import {
   setUserActive,
   setUserRoles,
   resetUserPassword,
+  decideRoleRequest,
 } from "./users.module";
 
 export interface UserFormState {
@@ -112,6 +113,24 @@ export async function resetUserPasswordAction(
     }
     return { error: error instanceof Error ? error.message : "Could not reset the password." };
   }
+}
+
+/** Approve or decline a role someone asked for when they signed up. */
+export async function decideRoleRequestAction(formData: FormData): Promise<void> {
+  const ctx = await getAuthContext();
+  if (!ctx) redirect("/login");
+
+  const requestId = str(formData, "requestId");
+  const decision = str(formData, "decision");
+  if (!requestId || (decision !== "approve" && decision !== "decline")) return;
+
+  const result = await decideRoleRequest(ctx, requestId, decision === "approve");
+  // "Already decided" (e.g. another admin got there first) just refreshes.
+  if (!result.ok && result.error.code !== "conflict" && result.error.code !== "not_found") {
+    throw new Error(result.error.message);
+  }
+
+  revalidatePath("/admin/users");
 }
 
 export async function toggleUserActiveAction(formData: FormData): Promise<void> {
