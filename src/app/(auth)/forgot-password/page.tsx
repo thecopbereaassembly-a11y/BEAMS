@@ -22,18 +22,8 @@ export default async function ForgotPasswordPage({
           priority
           className="mx-auto h-24 w-24"
         />
-        <h1 className="mt-4 text-center text-2xl font-semibold tracking-tight text-card-foreground">
-          Reset your password
-        </h1>
-        <p className="mt-2 text-center text-sm text-muted-foreground">
-          Enter your email and we will send you a recovery link.
-        </p>
-        {expired && (
-          <p role="alert" className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-            That reset link is invalid or has expired. Request a new one below.
-          </p>
-        )}
-        <ForgotPasswordForm />
+        {/* The form renders the heading, so it can change once the link is sent. */}
+        <ForgotPasswordForm expired={Boolean(expired)} />
       </div>
     </main>
   );
