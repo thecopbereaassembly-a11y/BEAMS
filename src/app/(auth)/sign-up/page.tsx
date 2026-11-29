@@ -26,18 +26,15 @@ export default async function SignUpPage() {
           priority
           className="mx-auto h-24 w-24"
         />
-        <h1 className="mt-4 text-center text-2xl font-semibold tracking-tight text-card-foreground">
-          Create your BEAMS account
-        </h1>
-        <p className="mt-1 text-center text-sm text-muted-foreground">
-          Berea English Assembly · The Church of Pentecost
-        </p>
-
+        {/* The form renders the heading, so it can change once the account is created. */}
         <SignUpForm roles={roles} />
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Already have an account?{" "}
-          <a href="/login" className="font-medium text-primary underline-offset-4 hover:underline">
+          <a
+            href="/login"
+            className="font-medium text-primary underline-offset-4 hover:underline"
+          >
             Sign in
           </a>
         </p>

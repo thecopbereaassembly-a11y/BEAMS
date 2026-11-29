@@ -26,7 +26,7 @@ export default async function LoginPage({
           BEAMS
         </h1>
         <p className="mt-1 text-center text-sm text-muted-foreground">
-          Berea English Assembly · The Church of Pentecost
+          The Church of Pentecost · Berea English Assembly
         </p>
 
         {link === "expired" && (
