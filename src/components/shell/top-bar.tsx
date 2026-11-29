@@ -26,7 +26,7 @@ export function TopBar({
   avatarUrl?: string | null;
 }) {
   return (
-    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b bg-card px-3 sm:gap-3 sm:px-4">
+    <header className="sticky top-0 z-40 flex h-14 print:hidden shrink-0 items-center gap-2 border-b bg-card px-3 sm:gap-3 sm:px-4">
       <MobileNav
         sections={visibleNavSections(ctx)}
         userName={userName}

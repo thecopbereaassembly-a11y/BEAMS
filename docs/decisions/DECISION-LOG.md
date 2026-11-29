@@ -5,6 +5,31 @@ consequences. Newest at top. Status: **Accepted** unless noted.
 
 ---
 
+## ADR-014 — Online giving through Paystack
+**Status:** Accepted (Nov 2026) · supersedes the "record-and-reconcile only"
+part of O-3 for gifts made in the app.
+**Decision:** Members give at `/give` and pay on Paystack's hosted checkout
+(MTN MoMo, Telecel Cash, AT Money, cards; 1.95%, no monthly fee). Each attempt
+is an `online_payment` row (unique reference). The return page and the signed
+webhook both call `settlePayment`, which re-verifies with Paystack's API,
+checks the exact amount in GHS, claims the row atomically and only then writes
+the contribution + receipt — so a payment is recorded once, even if both
+arrive together. Hidden until `PAYSTACK_SECRET_KEY` is set.
+**Alternatives:** Hubtel (similar MoMo fee, dearer cards); MTN MoMo API direct
+(MTN only, slow approval).
+
+## ADR-013 — Membership cards with QR codes; ushers mark attendance at the door
+**Status:** Accepted (Nov 2026)
+**Decision:** Every member gets a digital card (`/my/card`, printable by the
+office) with a BEA-000001 number issued on first view and a QR code linking to
+`/attend/<member id>`. Ushers scan it in BEAMS (`/attendance/scan`, camera +
+jsQR, works on iPhone and Android) or with any phone camera. A new **Usher**
+role has attendance read/write but **no member.read**: the door screens show
+only name, photo and number, served by the server after an attendance.write
+check. Marks use the existing idempotent attendance upsert.
+**Why:** Fast entry on Sundays without exposing members' contact details to
+everyone on the door rota.
+
 ## ADR-012 — Members complete and edit their own profile; photos cropped in-browser
 **Status:** Accepted (Nov 2026)
 **Decision:** Sign-up stays short (name, email, phone, password). After the

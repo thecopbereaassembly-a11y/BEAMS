@@ -54,7 +54,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       />
       <ConnectivityBanner />
       {!profileStatus.complete && (
-        <div className="border-b bg-warning/10 px-4 py-2 text-center text-sm text-warning">
+        <div className="border-b bg-warning/10 px-4 py-2 text-center text-sm text-warning print:hidden">
           Your profile is missing some details.{" "}
           <Link
             href="/my/edit"
@@ -68,7 +68,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           scrolling, pull-to-refresh and a collapsing address bar. */}
       <div className="flex flex-1">
         <AppSidebar ctx={ctx} />
-        <main className="min-w-0 flex-1 px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6">
+        <main className="min-w-0 flex-1 px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 print:p-0">
           {children}
         </main>
       </div>

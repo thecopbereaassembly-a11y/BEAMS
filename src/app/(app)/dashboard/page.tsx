@@ -17,6 +17,9 @@ import { listUpcomingPrograms } from "@/modules/home/upcoming.service";
 import { VerseOfTheDayCard } from "@/modules/home/verse-of-the-day-card";
 import { AnnouncementsCard } from "@/modules/home/announcements-card";
 import { UpcomingProgramsCard } from "@/modules/home/upcoming-programs-card";
+import { QuickActions } from "@/modules/home/quick-actions";
+import { getWhatsAppGroupUrl } from "@/modules/home/community.service";
+import { isGivingEnabled } from "@/modules/giving/paystack";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -52,12 +55,13 @@ export default async function DashboardPage() {
   if (!ctx) redirect("/login");
 
   const supabase = await createClient();
-  const [data, verse, announcements, programs, { data: me }] =
+  const [data, verse, announcements, programs, whatsappUrl, { data: me }] =
     await Promise.all([
       getDashboardData(ctx),
       getVerseOfTheDay(),
       listLiveAnnouncements(ctx, 10),
       listUpcomingPrograms(ctx, 5),
+      getWhatsAppGroupUrl(ctx.assemblyId),
       supabase
         .from("app_user")
         .select("full_name")
@@ -102,6 +106,14 @@ export default async function DashboardPage() {
         <p className="mt-1 text-sm text-muted-foreground">{todayLabel}</p>
       </div>
 
+      <div className="mb-5">
+        <QuickActions
+          ctx={ctx}
+          whatsappUrl={whatsappUrl}
+          givingEnabled={isGivingEnabled()}
+        />
+      </div>
+
       {/* For everyone: today's word, notices and what's coming up */}
       <div className="mb-5 grid gap-4 sm:gap-5 lg:grid-cols-3">
         <div className="lg:col-span-1">
@@ -115,28 +127,6 @@ export default async function DashboardPage() {
           programs={programs}
           canOpenEvents={can(ctx, "event.read")}
         />
-      </div>
-      <div className="mb-6 flex flex-wrap gap-2">
-        <Link
-          href="/bible"
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          Read the Bible
-        </Link>
-        <Link
-          href="/my"
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          My profile
-        </Link>
-        {can(ctx, "prayer.write") && (
-          <Link
-            href="/prayer-requests"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            Send a prayer request
-          </Link>
-        )}
       </div>
 
       {!ctx.assemblyId && (

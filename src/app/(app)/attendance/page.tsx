@@ -3,7 +3,15 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/context";
 import { can } from "@/shared/rbac/can";
-import { Card, PageHeader, Alert, EmptyState, Badge } from "@/components/ui/primitives";
+import { ScanLine } from "lucide-react";
+import {
+  Card,
+  PageHeader,
+  Alert,
+  EmptyState,
+  Badge,
+} from "@/components/ui/primitives";
+import { buttonVariants } from "@/components/ui/button";
 import {
   getSessions,
   getServiceTypes,
@@ -44,6 +52,17 @@ export default async function AttendancePage() {
       <PageHeader
         title="Attendance"
         description="Capture attendance for services and meetings — works offline."
+        actions={
+          canWrite ? (
+            <Link
+              href="/attendance/scan"
+              className={buttonVariants({ size: "sm" })}
+            >
+              <ScanLine aria-hidden className="h-4 w-4" />
+              Scan member cards
+            </Link>
+          ) : null
+        }
       />
 
       {canWrite && serviceTypes.length > 0 && (

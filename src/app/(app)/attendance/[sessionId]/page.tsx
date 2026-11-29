@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/context";
 import { can } from "@/shared/rbac/can";
+import { ScanLine } from "lucide-react";
 import { Card, PageHeader, Alert } from "@/components/ui/primitives";
+import { buttonVariants } from "@/components/ui/button";
 import {
   getSession,
   getCaptureData,
@@ -44,13 +46,17 @@ export default async function CaptureAttendancePage({
 
   const { roster, marks, headcounts } = captureResult.data;
   const serviceName =
-    (typesResult.ok ? typesResult.data : []).find((t) => t.id === session.service_type_id)
-      ?.name ?? "Service";
+    (typesResult.ok ? typesResult.data : []).find(
+      (t) => t.id === session.service_type_id,
+    )?.name ?? "Service";
 
-  const initialMarks = marks.reduce<Record<string, AttendanceStatus>>((acc, m) => {
-    if (m.member_id) acc[m.member_id] = m.status as AttendanceStatus;
-    return acc;
-  }, {});
+  const initialMarks = marks.reduce<Record<string, AttendanceStatus>>(
+    (acc, m) => {
+      if (m.member_id) acc[m.member_id] = m.status as AttendanceStatus;
+      return acc;
+    },
+    {},
+  );
 
   const initialCounts = headcounts.reduce<Record<string, number>>((acc, c) => {
     acc[c.category] = c.headcount;
@@ -70,16 +76,45 @@ export default async function CaptureAttendancePage({
 
       <PageHeader
         title={session.title || serviceName}
-        description={new Date(session.service_date).toLocaleDateString("en-GB", {
-          timeZone: "Africa/Accra",
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-        })}
+        description={new Date(session.service_date).toLocaleDateString(
+          "en-GB",
+          {
+            timeZone: "Africa/Accra",
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          },
+        )}
+        actions={
+          canWrite && session.status === "open" ? (
+            <Link
+              href={`/attendance/scan?session=${session.id}`}
+              className={buttonVariants({ size: "sm" })}
+            >
+              <ScanLine aria-hidden className="h-4 w-4" />
+              Scan member cards
+            </Link>
+          ) : null
+        }
       />
 
-      {canWrite ? (
+      {canWrite && !can(ctx, "member.read") ? (
+        // Ushers mark people at the door without access to the member list.
+        <Card className="p-5">
+          <p className="text-sm">
+            Scan members&apos; cards with your phone camera, or search for
+            anyone without a card by name.
+          </p>
+          <Link
+            href={`/attendance/scan?session=${session.id}`}
+            className={`${buttonVariants({ size: "lg" })} mt-4 w-full sm:w-auto`}
+          >
+            <ScanLine aria-hidden className="h-5 w-5" />
+            Open the card scanner
+          </Link>
+        </Card>
+      ) : canWrite ? (
         <AttendanceCapture
           sessionId={session.id}
           roster={roster}

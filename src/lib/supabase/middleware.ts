@@ -13,6 +13,8 @@ const PUBLIC_PATHS = [
   "/set-password",
   "/auth/callback",
   "/api/health",
+  // Signed by the payment provider; verified in the route itself.
+  "/api/webhooks",
 ];
 
 const isPublic = (pathname: string) =>

@@ -36,7 +36,8 @@ export function applySecurityHeaders(
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   response.headers.set(
     "Permissions-Policy",
-    "camera=(), microphone=(), geolocation=(self), payment=()",
+    // camera=(self): ushers scan membership-card QR codes in BEAMS itself.
+    "camera=(self), microphone=(), geolocation=(self), payment=()",
   );
 
   // HSTS only in production — it would pin localhost to https otherwise.

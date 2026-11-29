@@ -22,7 +22,7 @@ export function AppSidebar({ ctx }: { ctx: AuthContext }) {
   return (
     <nav
       aria-label="Main navigation"
-      className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-60 shrink-0 overflow-y-auto border-r bg-card/50 p-3 lg:block"
+      className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-60 shrink-0 overflow-y-auto border-r bg-card/50 p-3 lg:block print:hidden"
     >
       <Link href="/dashboard" className="mb-5 flex items-center gap-2.5 px-2">
         <Image

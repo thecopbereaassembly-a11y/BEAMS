@@ -3783,6 +3783,69 @@ export type Database = {
         };
         Relationships: [];
       };
+      online_payment: {
+        Row: {
+          id: string;
+          assembly_id: string;
+          provider: string;
+          reference: string;
+          app_user_id: string | null;
+          member_id: string | null;
+          contribution_type_id: string;
+          fund_id: string | null;
+          amount: number;
+          currency: string;
+          status: string;
+          channel: string | null;
+          payer_email: string | null;
+          paid_at: string | null;
+          contribution_id: string | null;
+          provider_response: Json | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          assembly_id: string;
+          provider?: string;
+          reference: string;
+          app_user_id?: string | null;
+          member_id?: string | null;
+          contribution_type_id: string;
+          fund_id?: string | null;
+          amount: number;
+          currency?: string;
+          status?: string;
+          channel?: string | null;
+          payer_email?: string | null;
+          paid_at?: string | null;
+          contribution_id?: string | null;
+          provider_response?: Json | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          assembly_id?: string;
+          provider?: string;
+          reference?: string;
+          app_user_id?: string | null;
+          member_id?: string | null;
+          contribution_type_id?: string;
+          fund_id?: string | null;
+          amount?: number;
+          currency?: string;
+          status?: string;
+          channel?: string | null;
+          payer_email?: string | null;
+          paid_at?: string | null;
+          contribution_id?: string | null;
+          provider_response?: Json | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       numbering_sequence: {
         Row: {
           id: string;
@@ -5013,6 +5076,10 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      assign_member_no: {
+        Args: { p_member: string };
+        Returns: string | null;
+      };
       auth_assembly_id: {
         Args: Record<string, never>;
         Returns: string;

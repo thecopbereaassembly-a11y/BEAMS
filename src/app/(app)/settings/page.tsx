@@ -23,6 +23,8 @@ import {
   toggleContributionTypeAction,
   saveServiceTypeAction,
 } from "@/modules/settings/settings.actions";
+import { WhatsAppLinkForm } from "@/modules/home/whatsapp-link-form";
+import { getWhatsAppGroupUrl } from "@/modules/home/community.service";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -41,12 +43,15 @@ export default async function SettingsPage() {
   const canSettings = can(ctx, "settings.write");
   const canFinance = can(ctx, "finance.write");
 
-  const [assemblyR, fundsR, typesR, servicesR] = await Promise.all([
-    getAssembly(ctx),
-    listFunds(ctx),
-    listContributionTypes(ctx),
-    listServiceTypes(ctx),
-  ]);
+  const [assemblyR, fundsR, typesR, servicesR, whatsappUrl] = await Promise.all(
+    [
+      getAssembly(ctx),
+      listFunds(ctx),
+      listContributionTypes(ctx),
+      listServiceTypes(ctx),
+      getWhatsAppGroupUrl(ctx.assemblyId),
+    ],
+  );
 
   const assembly = assemblyR.ok ? assemblyR.data : null;
   const funds = fundsR.ok ? fundsR.data : [];
@@ -55,7 +60,10 @@ export default async function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <PageHeader title="Settings" description="Assembly profile and reference data." />
+      <PageHeader
+        title="Settings"
+        description="Assembly profile and reference data."
+      />
 
       {/* Assembly profile */}
       {assembly && (
@@ -63,7 +71,10 @@ export default async function SettingsPage() {
           <h2 className="text-sm font-semibold">Assembly profile</h2>
           <div className="mt-4">
             {canSettings ? (
-              <AssemblyProfileForm action={saveAssemblyProfileAction} assembly={assembly} />
+              <AssemblyProfileForm
+                action={saveAssemblyProfileAction}
+                assembly={assembly}
+              />
             ) : (
               <p className="text-sm text-muted-foreground">
                 {assembly.name}
@@ -74,19 +85,34 @@ export default async function SettingsPage() {
         </Card>
       )}
 
+      {/* Community link */}
+      {canSettings && (
+        <Card className="p-5">
+          <h2 className="text-sm font-semibold">WhatsApp group</h2>
+          <div className="mt-4">
+            <WhatsAppLinkForm current={whatsappUrl} />
+          </div>
+        </Card>
+      )}
+
       {/* Service types */}
       <Card className="p-5">
         <h2 className="text-sm font-semibold">Services &amp; meetings</h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          The weekly service days/times. The monthly rhythm (Home Cell, Ministries
-          Week, Lord&apos;s Supper) is generated on the Events page.
+          The weekly service days/times. The monthly rhythm (Home Cell,
+          Ministries Week, Lord&apos;s Supper) is generated on the Events page.
         </p>
         <ul className="mt-3 divide-y text-sm">
           {services.map((s) => (
-            <li key={s.id} className="flex items-center justify-between gap-3 py-2">
+            <li
+              key={s.id}
+              className="flex items-center justify-between gap-3 py-2"
+            >
               <span className="min-w-0 font-medium">{s.name}</span>
               <span className="text-right text-muted-foreground">
-                {[s.default_day, s.default_time?.slice(0, 5)].filter(Boolean).join(" · ") || "No time set"}
+                {[s.default_day, s.default_time?.slice(0, 5)]
+                  .filter(Boolean)
+                  .join(" · ") || "No time set"}
               </span>
             </li>
           ))}
@@ -108,14 +134,27 @@ export default async function SettingsPage() {
         )}
         <ul className="mt-3 divide-y text-sm">
           {funds.map((f) => (
-            <li key={f.id} className="flex items-center justify-between gap-3 py-2">
-              <span className={f.is_active ? "font-medium" : "text-muted-foreground line-through"}>
+            <li
+              key={f.id}
+              className="flex items-center justify-between gap-3 py-2"
+            >
+              <span
+                className={
+                  f.is_active
+                    ? "font-medium"
+                    : "text-muted-foreground line-through"
+                }
+              >
                 {f.name}
               </span>
               {canFinance ? (
                 <form action={toggleFundAction}>
                   <input type="hidden" name="id" value={f.id} />
-                  <input type="hidden" name="active" value={f.is_active ? "false" : "true"} />
+                  <input
+                    type="hidden"
+                    name="active"
+                    value={f.is_active ? "false" : "true"}
+                  />
                   <Button type="submit" variant="ghost" size="sm">
                     {f.is_active ? "Deactivate" : "Reactivate"}
                   </Button>
@@ -128,7 +167,11 @@ export default async function SettingsPage() {
         </ul>
         {canFinance && (
           <div className="mt-4 border-t pt-4">
-            <AddItemForm action={addFundAction} label="fund" placeholder="e.g. Youth Camp Fund" />
+            <AddItemForm
+              action={addFundAction}
+              label="fund"
+              placeholder="e.g. Youth Camp Fund"
+            />
           </div>
         )}
       </Card>
@@ -143,14 +186,27 @@ export default async function SettingsPage() {
         )}
         <ul className="mt-3 divide-y text-sm">
           {types.map((t) => (
-            <li key={t.id} className="flex items-center justify-between gap-3 py-2">
-              <span className={t.is_active ? "font-medium" : "text-muted-foreground line-through"}>
+            <li
+              key={t.id}
+              className="flex items-center justify-between gap-3 py-2"
+            >
+              <span
+                className={
+                  t.is_active
+                    ? "font-medium"
+                    : "text-muted-foreground line-through"
+                }
+              >
                 {t.name}
               </span>
               {canFinance ? (
                 <form action={toggleContributionTypeAction}>
                   <input type="hidden" name="id" value={t.id} />
-                  <input type="hidden" name="active" value={t.is_active ? "false" : "true"} />
+                  <input
+                    type="hidden"
+                    name="active"
+                    value={t.is_active ? "false" : "true"}
+                  />
                   <Button type="submit" variant="ghost" size="sm">
                     {t.is_active ? "Deactivate" : "Reactivate"}
                   </Button>
@@ -163,7 +219,11 @@ export default async function SettingsPage() {
         </ul>
         {canFinance && (
           <div className="mt-4 border-t pt-4">
-            <AddItemForm action={addContributionTypeAction} label="giving type" placeholder="e.g. Harvest" />
+            <AddItemForm
+              action={addContributionTypeAction}
+              label="giving type"
+              placeholder="e.g. Harvest"
+            />
           </div>
         )}
       </Card>
