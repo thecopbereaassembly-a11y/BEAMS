@@ -24,7 +24,7 @@ export const MEMBER_STATES = [
 ] as const;
 
 /** Accepts 0244123456, +233244123456, 233 24 412 3456 … */
-const ghanaPhone = z
+export const ghanaPhone = z
   .string()
   .trim()
   .regex(
@@ -33,19 +33,19 @@ const ghanaPhone = z
   );
 
 /** Ghana Post GPS, e.g. GA-123-4567 */
-const gpsAddress = z
+export const gpsAddress = z
   .string()
   .trim()
   .regex(/^[A-Z]{2}-\d{3,4}-\d{4}$/i, "Format should look like GA-123-4567");
 
 /** Trim, and treat empty strings from HTML forms as "not provided". */
-const optionalText = z
+export const optionalText = z
   .string()
   .trim()
   .transform((v) => (v === "" ? undefined : v))
   .optional();
 
-const optionalDate = z
+export const optionalDate = z
   .string()
   .trim()
   .transform((v) => (v === "" ? undefined : v))

@@ -5,6 +5,24 @@ consequences. Newest at top. Status: **Accepted** unless noted.
 
 ---
 
+## ADR-012 — Members complete and edit their own profile; photos cropped in-browser
+**Status:** Accepted (Nov 2026)
+**Decision:** Sign-up stays short (name, email, phone, password). After the
+first sign-in, anyone whose only role is Member is sent to `/welcome` until
+gender, date of birth, marital status, phone and residential address are
+filled; officers see a reminder bar instead. Members edit their own details at
+`/my/edit`, including self-reported baptism. Membership status, member number,
+member-since date, home cell, office notes and email stay officer-only.
+Profile photos are cropped to a square and resized to 512 px in the browser,
+checked by their real file signature on the server, and stored in the private
+`member-photos` bucket, shown only via 1-hour signed URLs. Officers with
+`member.write` can replace or remove any member's photo.
+**Why:** A short public form gets finished; asking for personal data only after
+the email is verified avoids storing details for accounts nobody confirms.
+**Safeguards:** Members have no RLS update right on `member`; the server writes
+only to `ctx.memberId` and only the whitelisted fields `selfProfileSchema`
+produces, so church-controlled columns are unreachable.
+
 ## ADR-011 — Self sign-up with admin approval for every role above Member
 **Status:** Accepted (post-launch, Nov 2026)
 **Decision:** People create their own account at `/sign-up`. Once their email is

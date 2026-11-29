@@ -17,6 +17,8 @@ import { ministriesForMember } from "@/modules/ministries/services/ministry.serv
 import { officesForMember } from "@/modules/leadership/services/leadership.service";
 import { getHomeCell } from "@/modules/home-cells/services/home-cell.service";
 import { memberAttendance } from "@/modules/attendance/services/attendance.service";
+import { PhotoUploader } from "@/modules/membership/components/photo-uploader";
+import { photoUrl } from "@/modules/membership/services/member-photo.service";
 
 export const metadata: Metadata = { title: "Member" };
 
@@ -107,6 +109,16 @@ export default async function MemberProfilePage({
           </>
         }
       />
+
+      <div className="mb-5">
+        <PhotoUploader
+          memberId={member.id}
+          name={`${member.first_name} ${member.last_name}`}
+          photoUrl={await photoUrl(member.photo_path)}
+          canEdit={can(ctx, "member.write")}
+          size={80}
+        />
+      </div>
 
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <Badge tone={status === "member" ? "success" : "neutral"}>
