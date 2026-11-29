@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { signUp, type SignUpFormState } from "../actions/auth.actions";
+import { RolePicker } from "./role-picker";
 
 const inputClass =
   "h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -181,34 +182,19 @@ export function SignUpForm({
         </div>
 
         {roles.length > 0 && (
-          <fieldset className="space-y-2">
+          <fieldset className="space-y-1.5">
             <legend className="text-sm font-medium">
-              Do you serve in any of these roles?
+              Do you serve in a church role?
               <span className="ml-1 font-normal text-muted-foreground">
                 (optional)
               </span>
             </legend>
+            <RolePicker roles={roles} />
             <p className="text-xs text-muted-foreground">
-              Everyone gets <strong>Member</strong> access straight away. Any
-              role you tick here is switched on only after the church office
-              approves it.
+              Everyone gets <strong>Member</strong> access straight away. You
+              can choose more than one role; each is switched on only after the
+              church office approves it.
             </p>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {roles.map((r) => (
-                <label
-                  key={r.key}
-                  className="flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm hover:bg-muted/50"
-                >
-                  <input
-                    type="checkbox"
-                    name="role_keys"
-                    value={r.key}
-                    className="h-4 w-4 rounded border-border accent-primary"
-                  />
-                  <span>{r.name}</span>
-                </label>
-              ))}
-            </div>
           </fieldset>
         )}
 
