@@ -70,6 +70,19 @@ These are **not optional**. Ordered by importance.
    confirm it, then **do a test restore**. A backup nobody has restored is a
    hope, not a backup.
 
+7. **Make password-reset emails actually arrive.** In the Supabase dashboard:
+   - *Authentication → Emails → SMTP Settings*: connect a real sender (e.g.
+     Resend). The built-in sender only delivers to the project's own team
+     members, a few per hour — real users get nothing.
+   - *Authentication → URL Configuration*: set **Site URL** to the production
+     address and add `https://<domain>/auth/callback` (and
+     `http://localhost:3100/auth/callback` for development) to **Redirect URLs**.
+   - *Authentication → Emails → Templates → Reset Password*: change the link to
+     `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery&next=/set-password`.
+     Without this, the default link only works in the browser that asked for
+     the reset — opening the email on a phone fails.
+   - On Vercel, set `NEXT_PUBLIC_APP_URL` to the production address.
+
 ## 4. Known limitations (deliberate, documented)
 
 | Limitation | Why | When it matters |

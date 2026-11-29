@@ -6,7 +6,7 @@ import { rateLimit, clientKey, LIMITS } from "@/lib/security/rate-limit";
 import type { Database } from "@/shared/types/database.types";
 
 /** Routes reachable without a session. */
-const PUBLIC_PATHS = ["/login", "/forgot-password", "/set-password", "/api/health"];
+const PUBLIC_PATHS = ["/login", "/forgot-password", "/set-password", "/auth/callback", "/api/health"];
 
 const isPublic = (pathname: string) =>
   PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));

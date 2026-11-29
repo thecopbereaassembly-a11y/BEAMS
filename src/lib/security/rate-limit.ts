@@ -64,6 +64,8 @@ export function rateLimit(
 /** Tuned per surface: auth is strict, ordinary app traffic is generous. */
 export const LIMITS = {
   auth: { limit: 8, windowMs: 60_000 },
+  /** Each accepted request sends an email, so this is far stricter than sign-in. */
+  passwordReset: { limit: 3, windowMs: 15 * 60_000 },
   webhook: { limit: 120, windowMs: 60_000 },
   export: { limit: 20, windowMs: 60_000 },
 } as const;
