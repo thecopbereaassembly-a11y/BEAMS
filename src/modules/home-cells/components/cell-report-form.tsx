@@ -32,7 +32,7 @@ export function CellReportForm({
       {state.error && <Alert>{state.error}</Alert>}
       {state.success && <Alert tone="success">{state.success}</Alert>}
 
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Field id="report_date" label="Meeting date" required error={err("report_date")}>
           <Input type="date" name="report_date" defaultValue={defaultDate} />
         </Field>

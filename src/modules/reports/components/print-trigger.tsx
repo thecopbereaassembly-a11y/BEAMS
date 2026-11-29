@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
  */
 export function PrintTrigger() {
   return (
-    <div className="mb-4 flex items-center gap-2 print:hidden">
+    <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
       <Button size="sm" onClick={() => window.print()}>
         Print / Save as PDF
       </Button>

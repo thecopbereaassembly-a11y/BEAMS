@@ -28,7 +28,7 @@ export function MemberFilters() {
       className="mb-4 flex flex-wrap items-center gap-2"
       data-pending={isPending ? "" : undefined}
     >
-      <div className="min-w-56 flex-1">
+      <div className="w-full sm:w-auto sm:min-w-56 sm:flex-1">
         <label htmlFor="member-search" className="sr-only">
           Search members
         </label>
@@ -49,7 +49,7 @@ export function MemberFilters() {
         />
       </div>
 
-      <div className="w-48">
+      <div className="w-full sm:w-48">
         <label htmlFor="member-status" className="sr-only">
           Filter by status
         </label>

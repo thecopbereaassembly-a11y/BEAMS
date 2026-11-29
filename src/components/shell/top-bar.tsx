@@ -1,11 +1,15 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ThemeToggle } from "./theme-toggle";
+import { MobileNav } from "./mobile-nav";
+import { visibleNavSections } from "./app-sidebar";
 import { signOut } from "@/modules/auth/actions/auth.actions";
 import type { AuthContext } from "@/shared/rbac/can";
 
 const initials = (name: string) =>
   name
     .split(/\s+/)
+    .filter(Boolean)
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase() ?? "")
     .join("");
@@ -22,59 +26,69 @@ export function TopBar({
   avatarUrl?: string | null;
 }) {
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b bg-card px-4">
-      <div className="flex items-center gap-2">
+    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b bg-card px-3 sm:gap-3 sm:px-4">
+      <MobileNav
+        sections={visibleNavSections(ctx)}
+        userName={userName}
+        signOut={signOut}
+      />
+
+      <Link href="/dashboard" className="flex min-w-0 items-center gap-2">
         <Image
           src="/logo.png"
           alt="Berea English Assembly"
           width={28}
           height={28}
           priority
-          className="h-7 w-7"
+          className="h-7 w-7 shrink-0"
         />
         <span className="text-base font-semibold tracking-tight">BEAMS</span>
-        <span className="hidden text-sm text-muted-foreground sm:inline">
+        <span className="hidden truncate text-sm text-muted-foreground md:inline">
           · {assemblyName}
         </span>
-      </div>
+      </Link>
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
         <ThemeToggle />
 
-        <a
+        <Link
           href="/my"
-          className="flex items-center gap-2 rounded-md border px-2 py-1 hover:bg-muted"
+          className="flex h-10 min-w-0 items-center gap-2 rounded-md border px-2 hover:bg-muted"
           title="My profile"
+          aria-label="My profile"
         >
           {avatarUrl ? (
             <Image
               src={avatarUrl}
               alt=""
-              width={24}
-              height={24}
+              width={28}
+              height={28}
               unoptimized
-              className="h-6 w-6 rounded-full object-cover"
+              className="h-7 w-7 shrink-0 rounded-full object-cover"
             />
           ) : (
             <span
               aria-hidden
-              className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground"
             >
               {initials(userName)}
             </span>
           )}
-          <span className="hidden text-sm sm:inline">{userName}</span>
+          <span className="hidden max-w-[12rem] truncate text-sm sm:inline">
+            {userName}
+          </span>
           {ctx.roleKeys[0] && (
-            <span className="hidden rounded bg-muted px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground md:inline">
+            <span className="hidden rounded bg-muted px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground xl:inline">
               {ctx.roleKeys[0].replace(/_/g, " ")}
             </span>
           )}
-        </a>
+        </Link>
 
-        <form action={signOut}>
+        {/* On phones and portrait tablets, Sign out lives in the menu drawer. */}
+        <form action={signOut} className="hidden lg:block">
           <button
             type="submit"
-            className="h-9 rounded-md border px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-10 rounded-md border px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Sign out
           </button>

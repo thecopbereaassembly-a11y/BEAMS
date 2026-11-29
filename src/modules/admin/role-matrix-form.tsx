@@ -78,7 +78,7 @@ export function RoleMatrixForm({
         ))}
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Submit />
         <p className="text-xs text-muted-foreground">
           Changes apply on each user&apos;s next action — no re-login needed.

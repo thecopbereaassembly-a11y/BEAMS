@@ -33,6 +33,10 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
+  // Lets the layout use the full screen on notched phones; safe-area padding
+  // (env(safe-area-inset-*)) keeps content clear of the notch and home bar.
+  // Pinch-zoom stays allowed for accessibility.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

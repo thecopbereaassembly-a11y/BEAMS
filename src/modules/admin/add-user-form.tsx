@@ -77,12 +77,12 @@ export function AddUserForm({
           </p>
           <dl className="mt-3 space-y-1 text-sm">
             <div className="flex gap-2">
-              <dt className="w-24 text-muted-foreground">Email</dt>
-              <dd className="font-mono">{state.createdEmail}</dd>
+              <dt className="w-24 shrink-0 text-muted-foreground">Email</dt>
+              <dd className="min-w-0 break-all font-mono">{state.createdEmail}</dd>
             </div>
             <div className="flex gap-2">
-              <dt className="w-24 text-muted-foreground">Temp password</dt>
-              <dd className="rounded bg-muted px-1.5 py-0.5 font-mono">{state.tempPassword}</dd>
+              <dt className="w-24 shrink-0 text-muted-foreground">Temp password</dt>
+              <dd className="min-w-0 break-all rounded bg-muted px-1.5 py-0.5 font-mono">{state.tempPassword}</dd>
             </div>
           </dl>
           <p className="mt-3 text-xs text-muted-foreground">

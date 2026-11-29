@@ -64,9 +64,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           </Link>
         </div>
       )}
-      <div className="flex flex-1 overflow-hidden">
+      {/* The page itself scrolls (not an inner box), so phones get native
+          scrolling, pull-to-refresh and a collapsing address bar. */}
+      <div className="flex flex-1">
         <AppSidebar ctx={ctx} />
-        <main className="flex-1 overflow-y-auto p-6">{children}</main>
+        <main className="min-w-0 flex-1 px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6">
+          {children}
+        </main>
       </div>
     </div>
   );

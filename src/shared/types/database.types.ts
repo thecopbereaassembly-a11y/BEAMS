@@ -129,6 +129,51 @@ export type Database = {
         };
         Relationships: [];
       };
+      announcement: {
+        Row: {
+          id: string;
+          assembly_id: string;
+          title: string;
+          body: string;
+          starts_on: string;
+          ends_on: string | null;
+          is_pinned: boolean;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+          created_by: string | null;
+          updated_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          assembly_id: string;
+          title: string;
+          body: string;
+          starts_on?: string;
+          ends_on?: string | null;
+          is_pinned?: boolean;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+          created_by?: string | null;
+          updated_by?: string | null;
+        };
+        Update: {
+          id?: string;
+          assembly_id?: string;
+          title?: string;
+          body?: string;
+          starts_on?: string;
+          ends_on?: string | null;
+          is_pinned?: boolean;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+          created_by?: string | null;
+          updated_by?: string | null;
+        };
+        Relationships: [];
+      };
       app_user: {
         Row: {
           id: string;

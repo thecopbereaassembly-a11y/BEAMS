@@ -63,13 +63,17 @@ export function PageHeader({
 }) {
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <div className="min-w-0 max-w-full">
+        <h1 className="break-words text-xl font-semibold tracking-tight sm:text-2xl">
+          {title}
+        </h1>
         {description && (
-          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+          <p className="mt-1 break-words text-sm text-muted-foreground">{description}</p>
         )}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && (
+        <div className="flex max-w-full flex-wrap items-center gap-2">{actions}</div>
+      )}
     </div>
   );
 }
@@ -85,7 +89,7 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed px-6 py-16 text-center">
+    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed px-4 py-12 text-center sm:px-6 sm:py-16">
       <p className="text-base font-medium">{title}</p>
       {description && (
         <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>

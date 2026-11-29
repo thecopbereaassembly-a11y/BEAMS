@@ -86,7 +86,7 @@ export default async function EventDetailPage({
 
       {event.description && (
         <Card className="p-5">
-          <p className="whitespace-pre-wrap text-sm">{event.description}</p>
+          <p className="whitespace-pre-wrap break-words text-sm">{event.description}</p>
         </Card>
       )}
 
@@ -126,7 +126,7 @@ export default async function EventDetailPage({
                         {r.status === "waitlist" ? " · waitlist" : ""}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                       {r.status === "waitlist" && <Badge tone="warning">Waitlist</Badge>}
                       {canWrite && (
                         <form action={cancelRegistrationAction}>

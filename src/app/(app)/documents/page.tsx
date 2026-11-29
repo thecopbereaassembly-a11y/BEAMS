@@ -60,16 +60,16 @@ export default async function DocumentsPage() {
             <li key={d.id}>
               <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div className="min-w-0">
-                  <p className="font-medium">{d.title}</p>
+                  <p className="break-words font-medium">{d.title}</p>
                   <p className="text-xs text-muted-foreground">
                     {d.category ? `${d.category} · ` : ""}
                     {formatBytes(d.sizeBytes)} · uploaded {formatDate(d.created_at)}
                   </p>
                   {d.description && (
-                    <p className="mt-1 text-sm text-muted-foreground">{d.description}</p>
+                    <p className="mt-1 break-words text-sm text-muted-foreground">{d.description}</p>
                   )}
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
                   <Badge>
                     {VISIBILITY_LABELS[d.visibility as (typeof VISIBILITIES)[number]] ?? d.visibility}
                   </Badge>

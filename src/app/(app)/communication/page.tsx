@@ -60,7 +60,7 @@ export default async function CommunicationPage() {
                     <p className="text-xs text-muted-foreground">
                       {formatWhen(c.sent_at)} · {c.provider ?? "—"}
                     </p>
-                    <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">{c.body}</p>
+                    <p className="mt-1.5 line-clamp-2 break-words text-sm text-muted-foreground">{c.body}</p>
                   </div>
                   <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                     <Badge tone="primary">{c.channel}</Badge>

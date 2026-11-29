@@ -46,7 +46,7 @@ export function ImportMembersForm() {
             </ul>
           </div>
         )}
-        <div className="mt-4 flex gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           <Link href="/members" className={buttonVariants({ size: "sm" })}>
             View members
           </Link>
@@ -114,8 +114,8 @@ export function ImportMembersForm() {
               <p className="text-xs font-medium text-muted-foreground">
                 These rows will be skipped — fix them in the sheet and re-import if needed:
               </p>
-              <div className="mt-2 max-h-64 overflow-y-auto rounded-md border">
-                <table className="w-full text-sm">
+              <div className="mt-2 max-h-64 overflow-auto rounded-md border">
+                <table className="w-full min-w-[24rem] text-sm">
                   <thead className="sticky top-0 bg-muted/80">
                     <tr className="text-left">
                       <th className="px-3 py-2 font-medium">Row</th>

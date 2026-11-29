@@ -28,7 +28,7 @@ function formatPhone(phone: string | null): string {
 export function MemberTable({ members }: { members: Member[] }) {
   return (
     <div className="overflow-x-auto rounded-lg border">
-      <table className="w-full min-w-[42rem] border-collapse text-sm">
+      <table className="w-full min-w-[28rem] border-collapse md:min-w-[42rem] text-sm">
         <caption className="sr-only">Members of the assembly</caption>
         <thead>
           <tr className="border-b bg-muted/50 text-left">

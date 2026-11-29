@@ -23,32 +23,60 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: "Overview",
     items: [
-      { label: "Dashboard", href: "/dashboard", permission: "dashboard.view" },
+      { label: "Home", href: "/dashboard", permission: "dashboard.view" },
       // No permission: every signed-in user can see their own record. The
       // self-scope RLS policies keep it to their own row (docs/09 §4).
       { label: "My profile", href: "/my" },
+      // Everyone in the assembly reads live announcements (RLS decides which).
+      { label: "Announcements", href: "/announcements" },
+      { label: "Read the Bible", href: "/bible" },
     ],
   },
   {
     title: "People",
     items: [
       { label: "Members", href: "/members", permission: "member.read" },
-      { label: "Families", href: "/families", permission: "family.read", planned: true },
+      {
+        label: "Families",
+        href: "/families",
+        permission: "family.read",
+        planned: true,
+      },
       { label: "Home Cells", href: "/home-cells", permission: "homecell.read" },
       { label: "Ministries", href: "/ministries", permission: "ministry.read" },
-      { label: "Leadership", href: "/leadership", permission: "leadership.read" },
+      {
+        label: "Leadership",
+        href: "/leadership",
+        permission: "leadership.read",
+      },
       { label: "Visitors", href: "/visitors", permission: "visitor.read" },
     ],
   },
   {
     title: "Ministry",
     items: [
-      { label: "Attendance", href: "/attendance", permission: "attendance.read" },
-      { label: "Shepherding", href: "/shepherding", permission: "shepherding.read" },
-      { label: "Counselling", href: "/counselling", permission: "counselling.read" },
+      {
+        label: "Attendance",
+        href: "/attendance",
+        permission: "attendance.read",
+      },
+      {
+        label: "Shepherding",
+        href: "/shepherding",
+        permission: "shepherding.read",
+      },
+      {
+        label: "Counselling",
+        href: "/counselling",
+        permission: "counselling.read",
+      },
       { label: "Welfare", href: "/welfare", permission: "welfare.read" },
       { label: "Prayer", href: "/prayer-requests", permission: "prayer.read" },
-      { label: "Evangelism", href: "/evangelism", permission: "evangelism.read" },
+      {
+        label: "Evangelism",
+        href: "/evangelism",
+        permission: "evangelism.read",
+      },
       { label: "Events", href: "/events", permission: "event.read" },
     ],
   },
@@ -56,7 +84,11 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "Operations",
     items: [
       { label: "Finance", href: "/finance", permission: "finance.read" },
-      { label: "Communication", href: "/communication", permission: "communication.read" },
+      {
+        label: "Communication",
+        href: "/communication",
+        permission: "communication.read",
+      },
       { label: "Documents", href: "/documents", permission: "document.read" },
       { label: "Assets", href: "/assets", permission: "asset.read" },
       { label: "Reports", href: "/reports", permission: "report.read" },
@@ -66,8 +98,16 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "Administration",
     items: [
       { label: "Users", href: "/admin/users", permission: "user.manage" },
-      { label: "Roles & Permissions", href: "/admin/roles", permission: "role.manage" },
-      { label: "Activity Logs", href: "/activity-logs", permission: "audit.read" },
+      {
+        label: "Roles & Permissions",
+        href: "/admin/roles",
+        permission: "role.manage",
+      },
+      {
+        label: "Activity Logs",
+        href: "/activity-logs",
+        permission: "audit.read",
+      },
       { label: "Settings", href: "/settings", permission: "settings.read" },
     ],
   },

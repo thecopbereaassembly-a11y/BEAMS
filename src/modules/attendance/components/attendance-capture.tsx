@@ -84,7 +84,7 @@ export function AttendanceCapture({
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <div className="flex items-center gap-1.5 text-sm">
+          <div className="flex flex-wrap items-center gap-1.5 text-sm">
             <Badge tone="success">{present} present</Badge>
             <Badge tone="warning">{absent} absent</Badge>
             <Badge>{unmarked} unmarked</Badge>

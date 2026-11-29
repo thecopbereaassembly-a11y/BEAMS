@@ -75,7 +75,7 @@ export default async function EventsPage({
         </Card>
       )}
 
-      <div className="mb-4 flex gap-2">
+      <div className="mb-4 flex flex-wrap gap-2">
         {(["upcoming", "past", "all"] as const).map((s) => (
           <Link
             key={s}

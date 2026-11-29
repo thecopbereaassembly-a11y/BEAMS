@@ -83,9 +83,9 @@ export default async function SettingsPage() {
         </p>
         <ul className="mt-3 divide-y text-sm">
           {services.map((s) => (
-            <li key={s.id} className="flex items-center justify-between py-2">
-              <span className="font-medium">{s.name}</span>
-              <span className="text-muted-foreground">
+            <li key={s.id} className="flex items-center justify-between gap-3 py-2">
+              <span className="min-w-0 font-medium">{s.name}</span>
+              <span className="text-right text-muted-foreground">
                 {[s.default_day, s.default_time?.slice(0, 5)].filter(Boolean).join(" · ") || "No time set"}
               </span>
             </li>
@@ -108,7 +108,7 @@ export default async function SettingsPage() {
         )}
         <ul className="mt-3 divide-y text-sm">
           {funds.map((f) => (
-            <li key={f.id} className="flex items-center justify-between py-2">
+            <li key={f.id} className="flex items-center justify-between gap-3 py-2">
               <span className={f.is_active ? "font-medium" : "text-muted-foreground line-through"}>
                 {f.name}
               </span>
@@ -143,7 +143,7 @@ export default async function SettingsPage() {
         )}
         <ul className="mt-3 divide-y text-sm">
           {types.map((t) => (
-            <li key={t.id} className="flex items-center justify-between py-2">
+            <li key={t.id} className="flex items-center justify-between gap-3 py-2">
               <span className={t.is_active ? "font-medium" : "text-muted-foreground line-through"}>
                 {t.name}
               </span>

@@ -51,7 +51,7 @@ export default async function VisitorsPage({
         }
       />
 
-      <div className="mb-4 flex gap-2 text-sm">
+      <div className="mb-4 flex flex-wrap gap-2 text-sm">
         {(["all", "no", "yes"] as const).map((value) => (
           <Link
             key={value}

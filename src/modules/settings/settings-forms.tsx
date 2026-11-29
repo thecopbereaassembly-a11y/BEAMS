@@ -82,7 +82,7 @@ export function AddItemForm({
       {state.error && <Alert>{state.error}</Alert>}
       {state.success && <Alert tone="success">{state.success}</Alert>}
       <div className="flex items-end gap-2">
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <label htmlFor={`add-${label}`} className="sr-only">{label}</label>
           <Input id={`add-${label}`} name="name" placeholder={placeholder} />
         </div>
@@ -99,7 +99,7 @@ export function ServiceTypeAddForm({ action }: { action: Action }) {
     <form action={formAction} className="space-y-3">
       {state.error && <Alert>{state.error}</Alert>}
       {state.success && <Alert tone="success">{state.success}</Alert>}
-      <div className="grid gap-3 sm:grid-cols-[1fr_10rem_8rem_auto] sm:items-end">
+      <div className="grid gap-3 sm:grid-cols-2 sm:items-end lg:grid-cols-[1fr_10rem_8rem_auto]">
         <Field id="st_name" label="Service" error={err("name")}>
           <Input name="name" placeholder="e.g. Watchnight" />
         </Field>

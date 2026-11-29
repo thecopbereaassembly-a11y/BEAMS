@@ -45,8 +45,8 @@ export default async function ReportsPage() {
                   <Link key={report.key} href={`/reports/${report.key}`} className="group">
                     <Card className="h-full p-4 transition-colors group-hover:border-primary/40">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-medium group-hover:underline">{report.name}</h3>
-                        <Badge>{report.columns.length} cols</Badge>
+                        <h3 className="min-w-0 break-words font-medium group-hover:underline">{report.name}</h3>
+                        <Badge className="shrink-0">{report.columns.length} cols</Badge>
                       </div>
                       <p className="mt-1 text-sm text-muted-foreground">
                         {report.description}

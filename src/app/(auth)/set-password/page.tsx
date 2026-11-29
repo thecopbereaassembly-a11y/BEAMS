@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Set new password" };
 export default function SetPasswordPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-muted/40 p-4">
-      <div className="w-full max-w-sm rounded-xl border bg-card p-8 shadow-sm">
+      <div className="w-full max-w-sm rounded-xl border bg-card p-6 shadow-sm sm:p-8">
         <Image
           src="/logo.png"
           alt="The Church of Pentecost · Berea English Assembly"

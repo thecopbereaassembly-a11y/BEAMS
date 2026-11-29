@@ -93,7 +93,7 @@ export default async function CounsellingPage() {
                       {c.title || "No subject recorded"} · opened {formatDate(c.opened_on)}
                     </p>
                   </div>
-                  <Badge>
+                  <Badge className="shrink-0">
                     {CASE_STATUS_LABELS[c.status as (typeof CASE_STATUSES)[number]] ?? c.status}
                   </Badge>
                 </Card>

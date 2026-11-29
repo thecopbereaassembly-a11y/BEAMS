@@ -68,7 +68,7 @@ export default async function HomeCellsPage({
               <Link key={cell.id} href={`/home-cells/${cell.id}`} className="group">
                 <Card className="h-full p-5 transition-colors group-hover:border-primary/40">
                   <div className="flex items-start justify-between gap-2">
-                    <h2 className="font-medium group-hover:underline">{cell.name}</h2>
+                    <h2 className="min-w-0 break-words font-medium group-hover:underline">{cell.name}</h2>
                     {!cell.is_active && <Badge tone="warning">Inactive</Badge>}
                   </div>
                   {cell.code && (
@@ -81,9 +81,9 @@ export default async function HomeCellsPage({
                         {cell.memberCount}
                       </dd>
                     </div>
-                    <div className="flex justify-between">
-                      <dt>Meets</dt>
-                      <dd>{meetingSummary(cell)}</dd>
+                    <div className="flex justify-between gap-2">
+                      <dt className="shrink-0">Meets</dt>
+                      <dd className="text-right">{meetingSummary(cell)}</dd>
                     </div>
                     {cell.location && (
                       <div className="flex justify-between gap-2">

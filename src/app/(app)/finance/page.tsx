@@ -91,28 +91,28 @@ export default async function FinancePage() {
         </Alert>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">Income this month</p>
-          <p className="mt-1.5 text-xl font-semibold tabular-nums text-success">
+          <p className="mt-1.5 break-words text-xl font-semibold tabular-nums text-success">
             {ghs(summary.incomeThisMonth)}
           </p>
         </Card>
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">Spent this month</p>
-          <p className="mt-1.5 text-xl font-semibold tabular-nums text-destructive">
+          <p className="mt-1.5 break-words text-xl font-semibold tabular-nums text-destructive">
             {ghs(summary.expenditureThisMonth)}
           </p>
         </Card>
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">Balance</p>
-          <p className="mt-1.5 text-xl font-semibold tabular-nums">
+          <p className="mt-1.5 break-words text-xl font-semibold tabular-nums">
             {ghs(summary.balanceThisMonth)}
           </p>
         </Card>
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">Gifts recorded</p>
-          <p className="mt-1.5 text-xl font-semibold tabular-nums">
+          <p className="mt-1.5 break-words text-xl font-semibold tabular-nums">
             {summary.contributionCount}
           </p>
         </Card>

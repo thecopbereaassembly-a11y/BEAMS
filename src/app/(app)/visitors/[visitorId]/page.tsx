@@ -104,19 +104,19 @@ export default async function VisitorDetailPage({
         <Card className="p-5">
           <h2 className="text-sm font-semibold">Details</h2>
           <dl className="mt-3 space-y-2 text-sm">
-            <div className="flex justify-between border-b pb-1.5">
-              <dt className="text-muted-foreground">Phone</dt>
-              <dd>{visitor.phone ?? "—"}</dd>
+            <div className="flex justify-between gap-3 border-b pb-1.5">
+              <dt className="shrink-0 text-muted-foreground">Phone</dt>
+              <dd className="min-w-0 break-words text-right">{visitor.phone ?? "—"}</dd>
             </div>
-            <div className="flex justify-between border-b pb-1.5">
-              <dt className="text-muted-foreground">Email</dt>
-              <dd className="truncate">{visitor.email ?? "—"}</dd>
+            <div className="flex justify-between gap-3 border-b pb-1.5">
+              <dt className="shrink-0 text-muted-foreground">Email</dt>
+              <dd className="min-w-0 break-words text-right">{visitor.email ?? "—"}</dd>
             </div>
-            <div className="flex justify-between border-b pb-1.5">
-              <dt className="text-muted-foreground">Address</dt>
-              <dd className="truncate">{visitor.address ?? "—"}</dd>
+            <div className="flex justify-between gap-3 border-b pb-1.5">
+              <dt className="shrink-0 text-muted-foreground">Address</dt>
+              <dd className="min-w-0 break-words text-right">{visitor.address ?? "—"}</dd>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">First visit</dt>
               <dd>{formatDate(visitor.first_visit_on)}</dd>
             </div>

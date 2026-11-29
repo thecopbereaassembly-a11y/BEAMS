@@ -17,7 +17,7 @@ export default async function SignUpPage() {
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-muted/40 p-4">
-      <div className="w-full max-w-lg rounded-xl border bg-card p-8 shadow-sm">
+      <div className="w-full max-w-lg rounded-xl border bg-card p-6 shadow-sm sm:p-8">
         <Image
           src="/logo.png"
           alt="The Church of Pentecost · Berea English Assembly"

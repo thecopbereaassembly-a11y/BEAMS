@@ -35,7 +35,7 @@ export function HeadcountForm({
       {state.error && <Alert>{state.error}</Alert>}
       {state.success && <Alert tone="success">{state.success}</Alert>}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {HEADCOUNT_CATEGORIES.map((category) => (
           <Field
             key={category}

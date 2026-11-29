@@ -19,7 +19,7 @@ export function ThemeToggle() {
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className="inline-flex h-9 w-9 items-center justify-center rounded-md border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      {mounted ? (isDark ? "☀" : "☾") : <span className="opacity-0">☾</span>}
+      {mounted ? isDark ? "☀" : "☾" : <span className="opacity-0">☾</span>}
     </button>
   );
 }

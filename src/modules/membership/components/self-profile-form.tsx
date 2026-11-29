@@ -226,7 +226,7 @@ export function SelfProfileForm({
 
       <fieldset className="space-y-2">
         <legend className="mb-1 text-sm font-semibold">Baptism</legend>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-10 items-center gap-2 text-sm">
           <input
             type="checkbox"
             name="is_water_baptized"
@@ -235,7 +235,7 @@ export function SelfProfileForm({
           />
           I have been baptized in water
         </label>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-10 items-center gap-2 text-sm">
           <input
             type="checkbox"
             name="is_holy_spirit_baptized"

@@ -72,7 +72,7 @@ export default async function UsersPage() {
                     {r.fullName} <span className="font-normal text-muted-foreground">asks to be</span>{" "}
                     {r.roleName}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="break-words text-xs text-muted-foreground">
                     {r.email ?? "No email"} · requested{" "}
                     {new Date(r.requestedAt).toLocaleDateString("en-GH", {
                       day: "numeric",

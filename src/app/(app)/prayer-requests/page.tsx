@@ -51,7 +51,7 @@ export default async function PrayerRequestsPage({
         description="What the assembly is standing in prayer for."
       />
 
-      <div className="mb-4 flex gap-2">
+      <div className="mb-4 flex flex-wrap gap-2">
         {(["open", "answered", "all"] as const).map((s) => (
           <Link
             key={s}
@@ -107,7 +107,7 @@ export default async function PrayerRequestsPage({
                   )}
                 </div>
 
-                <p className="mt-2 whitespace-pre-wrap text-sm">{r.body}</p>
+                <p className="mt-2 whitespace-pre-wrap break-words text-sm">{r.body}</p>
 
                 {canWrite && !r.is_answered && (
                   <form action={markAnsweredAction} className="mt-3">

@@ -135,7 +135,7 @@ export function MemberForm({
         <fieldset className="sm:col-span-2">
           <legend className="text-sm font-medium">Baptism</legend>
           <div className="mt-2 flex flex-wrap gap-5">
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex min-h-10 items-center gap-2 text-sm">
               <input
                 type="checkbox"
                 name="is_water_baptized"
@@ -144,7 +144,7 @@ export function MemberForm({
               />
               Water baptized
             </label>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex min-h-10 items-center gap-2 text-sm">
               <input
                 type="checkbox"
                 name="is_holy_spirit_baptized"
@@ -163,7 +163,7 @@ export function MemberForm({
         </Field>
       </Section>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <SubmitButton label={submitLabel} />
         <Link href={cancelHref} className={buttonVariants({ variant: "outline" })}>
           Cancel

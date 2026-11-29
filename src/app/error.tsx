@@ -22,7 +22,7 @@ export default function GlobalError({
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-background p-4">
-      <div className="w-full max-w-md rounded-xl border bg-card p-8 text-center">
+      <div className="w-full max-w-md rounded-xl border bg-card p-6 text-center sm:p-8">
         <h1 className="text-lg font-semibold">Something went wrong</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           The problem has been recorded. Nothing you were working on has been

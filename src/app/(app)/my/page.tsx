@@ -197,7 +197,7 @@ export default async function MyProfilePage({
                 className={`flex justify-between gap-3 ${i < details.length - 1 ? "border-b pb-1.5" : ""}`}
               >
                 <dt className="shrink-0 text-muted-foreground">{label}</dt>
-                <dd className="truncate text-right">{value}</dd>
+                <dd className="min-w-0 break-words text-right">{value}</dd>
               </div>
             ))}
           </dl>

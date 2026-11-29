@@ -34,7 +34,7 @@ export default async function WelcomePage() {
 
   return (
     <main className="min-h-dvh bg-muted/40 px-4 py-8">
-      <div className="mx-auto w-full max-w-2xl rounded-xl border bg-card p-6 shadow-sm sm:p-8">
+      <div className="mx-auto w-full max-w-2xl rounded-xl border bg-card p-5 shadow-sm sm:p-8">
         <div className="flex items-center gap-3">
           <Image
             src="/logo.png"
@@ -42,9 +42,9 @@ export default async function WelcomePage() {
             width={48}
             height={48}
             priority
-            className="h-12 w-12"
+            className="h-12 w-12 shrink-0"
           />
-          <div>
+          <div className="min-w-0">
             <p className="text-sm font-semibold">BEAMS</p>
             <p className="text-xs text-muted-foreground">
               The Church of Pentecost · Berea English Assembly
@@ -52,7 +52,7 @@ export default async function WelcomePage() {
           </div>
         </div>
 
-        <h1 className="mt-6 text-2xl font-semibold tracking-tight">
+        <h1 className="mt-6 break-words text-xl font-semibold tracking-tight sm:text-2xl">
           Welcome, {member.preferred_name || member.first_name}!
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -82,7 +82,7 @@ export default async function WelcomePage() {
         <form action={signOut} className="mt-6 border-t pt-4 text-center">
           <button
             type="submit"
-            className="text-sm text-muted-foreground hover:underline"
+            className="inline-flex min-h-10 items-center px-2 text-sm text-muted-foreground hover:underline"
           >
             Sign out and finish later
           </button>

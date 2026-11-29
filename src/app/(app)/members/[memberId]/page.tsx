@@ -26,7 +26,7 @@ function Detail({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="border-b py-2 last:border-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 text-sm">{value || "—"}</dd>
+      <dd className="mt-0.5 break-words text-sm">{value || "—"}</dd>
     </div>
   );
 }
@@ -229,7 +229,7 @@ export default async function MemberProfilePage({
         ) : (
           <ul className="mt-3 divide-y text-sm">
             {attendance.map((entry, i) => (
-              <li key={`${entry.date}-${i}`} className="flex items-center justify-between py-2">
+              <li key={`${entry.date}-${i}`} className="flex items-center justify-between gap-3 py-2">
                 <span>
                   {new Date(entry.date).toLocaleDateString("en-GB", {
                     timeZone: "Africa/Accra",

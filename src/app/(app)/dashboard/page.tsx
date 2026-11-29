@@ -6,7 +6,17 @@ import { can } from "@/shared/rbac/can";
 import { Card, Badge, Alert } from "@/components/ui/primitives";
 import { buttonVariants } from "@/components/ui/button";
 import { getDashboardData } from "@/modules/dashboard/services/dashboard.service";
-import { AttendanceChart, GrowthChart } from "@/modules/dashboard/components/lazy-charts";
+import {
+  AttendanceChart,
+  GrowthChart,
+} from "@/modules/dashboard/components/lazy-charts";
+import { createClient } from "@/lib/supabase/server";
+import { getVerseOfTheDay } from "@/modules/bible/bible.service";
+import { listLiveAnnouncements } from "@/modules/announcements/announcement.service";
+import { listUpcomingPrograms } from "@/modules/home/upcoming.service";
+import { VerseOfTheDayCard } from "@/modules/home/verse-of-the-day-card";
+import { AnnouncementsCard } from "@/modules/home/announcements-card";
+import { UpcomingProgramsCard } from "@/modules/home/upcoming-programs-card";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -41,8 +51,36 @@ export default async function DashboardPage() {
   const ctx = await getAuthContext();
   if (!ctx) redirect("/login");
 
-  const data = await getDashboardData(ctx);
-  const firstName = ctx.roleKeys[0]?.replace(/_/g, " ") ?? "there";
+  const supabase = await createClient();
+  const [data, verse, announcements, programs, { data: me }] =
+    await Promise.all([
+      getDashboardData(ctx),
+      getVerseOfTheDay(),
+      listLiveAnnouncements(ctx, 10),
+      listUpcomingPrograms(ctx, 5),
+      supabase
+        .from("app_user")
+        .select("full_name")
+        .eq("id", ctx.userId)
+        .maybeSingle(),
+    ]);
+  const firstName = me?.full_name?.split(/\s+/)[0] ?? "there";
+  const hour = Number(
+    new Date().toLocaleString("en-GB", {
+      timeZone: "Africa/Accra",
+      hour: "numeric",
+      hour12: false,
+    }),
+  );
+  const greeting =
+    hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const todayLabel = new Date().toLocaleDateString("en-GB", {
+    timeZone: "Africa/Accra",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 
   const attentionItems = [
     data.unassignedMembers > 0 && {
@@ -57,11 +95,48 @@ export default async function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-        <p className="mt-1 text-sm capitalize text-muted-foreground">
-          Signed in as {firstName}
-        </p>
+      <div className="mb-5">
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {greeting}, {firstName}
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">{todayLabel}</p>
+      </div>
+
+      {/* For everyone: today's word, notices and what's coming up */}
+      <div className="mb-5 grid gap-4 sm:gap-5 lg:grid-cols-3">
+        <div className="lg:col-span-1">
+          <VerseOfTheDayCard verse={verse} />
+        </div>
+        <AnnouncementsCard
+          announcements={announcements}
+          canManage={can(ctx, "communication.write")}
+        />
+        <UpcomingProgramsCard
+          programs={programs}
+          canOpenEvents={can(ctx, "event.read")}
+        />
+      </div>
+      <div className="mb-6 flex flex-wrap gap-2">
+        <Link
+          href="/bible"
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          Read the Bible
+        </Link>
+        <Link
+          href="/my"
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          My profile
+        </Link>
+        {can(ctx, "prayer.write") && (
+          <Link
+            href="/prayer-requests"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            Send a prayer request
+          </Link>
+        )}
       </div>
 
       {!ctx.assemblyId && (
@@ -79,7 +154,11 @@ export default async function DashboardPage() {
           <Stat
             label="Members"
             value={data.memberTotal}
-            hint={data.newThisMonth > 0 ? `+${data.newThisMonth} this month` : "No new this month"}
+            hint={
+              data.newThisMonth > 0
+                ? `+${data.newThisMonth} this month`
+                : "No new this month"
+            }
             href="/members"
           />
         )}
@@ -88,7 +167,9 @@ export default async function DashboardPage() {
             label="Avg. attendance"
             value={data.avgAttendance}
             hint={
-              data.lastAttendance !== null ? `Last service: ${data.lastAttendance}` : "No sessions yet"
+              data.lastAttendance !== null
+                ? `Last service: ${data.lastAttendance}`
+                : "No sessions yet"
             }
             href="/attendance"
           />
@@ -97,7 +178,11 @@ export default async function DashboardPage() {
           <Stat label="Home cells" value={data.cellTotal} href="/home-cells" />
         )}
         {can(ctx, "ministry.read") && (
-          <Stat label="Ministries" value={data.ministryTotal} href="/ministries" />
+          <Stat
+            label="Ministries"
+            value={data.ministryTotal}
+            href="/ministries"
+          />
         )}
       </div>
 
@@ -108,7 +193,10 @@ export default async function DashboardPage() {
           <ul className="mt-2 space-y-1.5">
             {attentionItems.map((item) => (
               <li key={item.text} className="flex items-center gap-2 text-sm">
-                <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-warning" />
+                <span
+                  aria-hidden
+                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-warning"
+                />
                 <Link href={item.href} className="hover:underline">
                   {item.text}
                 </Link>
@@ -123,7 +211,9 @@ export default async function DashboardPage() {
         {can(ctx, "attendance.read") && (
           <Card className="p-5">
             <h2 className="text-sm font-semibold">Attendance trend</h2>
-            <p className="mb-2 text-xs text-muted-foreground">Last 8 services</p>
+            <p className="mb-2 text-xs text-muted-foreground">
+              Last 8 services
+            </p>
             <AttendanceChart data={data.attendanceTrend} />
           </Card>
         )}
@@ -142,11 +232,16 @@ export default async function DashboardPage() {
           <Card className="p-5">
             <h2 className="text-sm font-semibold">Birthdays this month 🎂</h2>
             {data.birthdaysThisMonth.length === 0 ? (
-              <p className="mt-2 text-sm text-muted-foreground">None this month.</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                None this month.
+              </p>
             ) : (
               <ul className="mt-3 divide-y text-sm">
                 {data.birthdaysThisMonth.map((b) => (
-                  <li key={b.id} className="flex items-center justify-between py-1.5">
+                  <li
+                    key={b.id}
+                    className="flex items-center justify-between py-1.5"
+                  >
                     <Link href={`/members/${b.id}`} className="hover:underline">
                       {b.name}
                     </Link>
@@ -164,13 +259,20 @@ export default async function DashboardPage() {
           </Card>
 
           <Card className="p-5">
-            <h2 className="text-sm font-semibold">Anniversaries this month 💍</h2>
+            <h2 className="text-sm font-semibold">
+              Anniversaries this month 💍
+            </h2>
             {data.anniversariesThisMonth.length === 0 ? (
-              <p className="mt-2 text-sm text-muted-foreground">None this month.</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                None this month.
+              </p>
             ) : (
               <ul className="mt-3 divide-y text-sm">
                 {data.anniversariesThisMonth.map((a) => (
-                  <li key={a.id} className="flex items-center justify-between py-1.5">
+                  <li
+                    key={a.id}
+                    className="flex items-center justify-between py-1.5"
+                  >
                     <Link href={`/members/${a.id}`} className="hover:underline">
                       {a.name}
                     </Link>
@@ -199,17 +301,26 @@ export default async function DashboardPage() {
             </Link>
           )}
           {can(ctx, "member.write") && (
-            <Link href="/members/new" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <Link
+              href="/members/new"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
               Add member
             </Link>
           )}
           {can(ctx, "homecell.write") && (
-            <Link href="/home-cells" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <Link
+              href="/home-cells"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
               Cell reports
             </Link>
           )}
           {can(ctx, "report.read") && (
-            <Link href="/reports" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <Link
+              href="/reports"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
               Run a report
             </Link>
           )}

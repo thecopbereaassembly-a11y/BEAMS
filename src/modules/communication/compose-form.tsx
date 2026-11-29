@@ -121,7 +121,7 @@ export function ComposeForm({
       {preview && (
         <Card className="p-5">
           <h2 className="text-sm font-semibold">Before you send</h2>
-          <dl className="mt-3 grid gap-3 sm:grid-cols-4">
+          <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div>
               <dt className="text-xs text-muted-foreground">In this group</dt>
               <dd className="text-lg font-semibold tabular-nums">{preview.total}</dd>

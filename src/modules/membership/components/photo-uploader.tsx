@@ -171,7 +171,7 @@ export function PhotoUploader({
       )}
 
       {canEdit && (
-        <div className="space-y-1.5">
+        <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
@@ -219,14 +219,14 @@ export function PhotoUploader({
           aria-labelledby="crop-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
         >
-          <div className="w-full max-w-md rounded-xl border bg-card p-5 shadow-lg">
+          <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl border bg-card p-4 shadow-lg sm:p-5">
             <h2 id="crop-title" className="text-base font-semibold">
               Crop your photo
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
               Drag to move it, and use the slider (or pinch) to zoom.
             </p>
-            <div className="relative mt-4 h-72 w-full overflow-hidden rounded-md bg-muted">
+            <div className="relative mt-4 h-64 w-full sm:h-72 overflow-hidden rounded-md bg-muted">
               <Cropper
                 image={source}
                 crop={crop}

@@ -62,7 +62,7 @@ export default async function MinistriesPage({
             <Link key={ministry.id} href={`/ministries/${ministry.id}`} className="group">
               <Card className="h-full p-5 transition-colors group-hover:border-primary/40">
                 <div className="flex items-start justify-between gap-2">
-                  <h2 className="font-medium group-hover:underline">{ministry.name}</h2>
+                  <h2 className="min-w-0 break-words font-medium group-hover:underline">{ministry.name}</h2>
                   {!ministry.is_active && <Badge tone="warning">Inactive</Badge>}
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">

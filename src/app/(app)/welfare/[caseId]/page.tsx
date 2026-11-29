@@ -83,9 +83,9 @@ export default async function WelfareCasePage({
             <dt className="text-muted-foreground">Approved</dt>
             <dd className="tabular-nums">{money(record.amount_approved)}</dd>
           </div>
-          <div className="flex justify-between">
-            <dt className="text-muted-foreground">Approved at</dt>
-            <dd>
+          <div className="flex justify-between gap-3">
+            <dt className="shrink-0 text-muted-foreground">Approved at</dt>
+            <dd className="text-right">
               {record.approved_at
                 ? new Date(record.approved_at).toLocaleString("en-GB", {
                     timeZone: "Africa/Accra",
@@ -109,7 +109,7 @@ export default async function WelfareCasePage({
           </p>
           <form action={approveWelfareAction} className="mt-3 flex flex-wrap items-end gap-3">
             <input type="hidden" name="caseId" value={record.id} />
-            <div className="w-48">
+            <div className="w-full sm:w-48">
               <label htmlFor="amount" className="text-sm font-medium">
                 Amount (GHS)
               </label>

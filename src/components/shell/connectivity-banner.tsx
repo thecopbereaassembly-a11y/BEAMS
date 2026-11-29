@@ -11,7 +11,8 @@ import { flushQueue, refreshPendingCount } from "@/lib/offline/sync-engine";
  * Also owns the reconnect listeners that trigger a flush.
  */
 export function ConnectivityBanner() {
-  const { isOnline, pendingCount, status, lastError, setOnline } = useSyncStore();
+  const { isOnline, pendingCount, status, lastError, setOnline } =
+    useSyncStore();
 
   useEffect(() => {
     setOnline(navigator.onLine);

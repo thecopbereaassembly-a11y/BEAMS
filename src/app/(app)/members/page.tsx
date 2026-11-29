@@ -54,7 +54,7 @@ export default async function MembersPage({
         description={`${total} ${total === 1 ? "member" : "members"} in this assembly`}
         actions={
           can(ctx, "member.write") ? (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Link
                 href="/members/import"
                 className={buttonVariants({ variant: "outline", size: "sm" })}
@@ -104,7 +104,7 @@ export default async function MembersPage({
           {totalPages > 1 && (
             <nav
               aria-label="Pagination"
-              className="mt-4 flex items-center justify-between text-sm"
+              className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm"
             >
               <p className="text-muted-foreground">
                 Page {query.page} of {totalPages}

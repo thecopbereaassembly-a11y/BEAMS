@@ -108,7 +108,7 @@ export default async function ShepherdingPage({
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
                     <Badge
                       tone={PRIORITY_TONE[f.priority as (typeof FOLLOWUP_PRIORITIES)[number]] ?? "neutral"}
                     >

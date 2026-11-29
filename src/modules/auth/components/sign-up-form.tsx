@@ -109,7 +109,7 @@ export function SignUpForm({
         <Heading title="Check your email" />
         <div
           role="status"
-          className="mt-6 space-y-3 rounded-md bg-primary/10 p-4 text-sm"
+          className="mt-6 space-y-3 break-words rounded-md bg-primary/10 p-4 text-sm"
         >
           <p className="font-medium">Your account has been created.</p>
           <p>

@@ -74,7 +74,7 @@ export default async function NotificationsPage() {
                   <div className="min-w-0">
                     <p className="font-medium">{n.title}</p>
                     {n.body && (
-                      <p className="mt-0.5 text-sm text-muted-foreground">{n.body}</p>
+                      <p className="mt-0.5 break-words text-sm text-muted-foreground">{n.body}</p>
                     )}
                     <p className="mt-1 text-xs text-muted-foreground">
                       {new Date(n.created_at).toLocaleString("en-GB", {
@@ -82,7 +82,7 @@ export default async function NotificationsPage() {
                       })}
                     </p>
                   </div>
-                  {!n.is_read && <Badge tone="primary">New</Badge>}
+                  {!n.is_read && <Badge tone="primary" className="shrink-0">New</Badge>}
                 </div>
               </Card>
             </li>
