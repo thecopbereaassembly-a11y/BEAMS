@@ -10,14 +10,14 @@ import {
   getRoster,
   getAssignableMembers,
 } from "@/modules/ministries/services/ministry.service";
-import { CATEGORY_LABELS, type MINISTRY_CATEGORIES } from "@/modules/ministries/schemas/ministry.schema";
+import { CATEGORY_LABELS, asCategory } from "@/modules/ministries/schemas/ministry.schema";
 import { AddMinistryMemberForm } from "@/modules/ministries/components/add-ministry-member-form";
 import {
   addMinistryMemberAction,
   removeMinistryMemberAction,
 } from "@/modules/ministries/actions/ministry.actions";
 
-export const metadata: Metadata = { title: "Ministry" };
+export const metadata: Metadata = { title: "Ministry or department" };
 
 export default async function MinistryDetailPage({
   params,
@@ -74,13 +74,8 @@ export default async function MinistryDetailPage({
 
       <div className="mb-5 flex flex-wrap gap-2">
         {ministry.code && <Badge tone="primary">{ministry.code}</Badge>}
-        {ministry.category && (
-          <Badge>
-            {CATEGORY_LABELS[ministry.category as (typeof MINISTRY_CATEGORIES)[number]] ??
-              ministry.category}
-          </Badge>
-        )}
-        <Badge>{roster.length} members</Badge>
+        <Badge>{CATEGORY_LABELS[asCategory(ministry.category)]}</Badge>
+        <Badge>{roster.length === 1 ? "1 member" : `${roster.length} members`}</Badge>
         {!ministry.is_active && <Badge tone="warning">Inactive</Badge>}
       </div>
 

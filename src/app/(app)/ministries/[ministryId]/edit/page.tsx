@@ -8,7 +8,7 @@ import { MinistryForm } from "@/modules/ministries/components/ministry-form";
 import { getMinistry } from "@/modules/ministries/services/ministry.service";
 import { updateMinistryAction } from "@/modules/ministries/actions/ministry.actions";
 
-export const metadata: Metadata = { title: "Edit ministry" };
+export const metadata: Metadata = { title: "Edit ministry or department" };
 
 export default async function EditMinistryPage({
   params,
@@ -20,7 +20,7 @@ export default async function EditMinistryPage({
   const ctx = await getAuthContext();
   if (!ctx) redirect("/login");
   if (!can(ctx, "ministry.write")) {
-    return <Alert>You do not have permission to edit ministries.</Alert>;
+    return <Alert>You do not have permission to edit ministries or departments.</Alert>;
   }
 
   const result = await getMinistry(ctx, ministryId);

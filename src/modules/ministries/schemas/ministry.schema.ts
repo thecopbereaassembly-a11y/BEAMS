@@ -1,12 +1,18 @@
 import { z } from "zod";
 
 /**
- * Ministries / movements. In The Church of Pentecost these include the men's
- * (PEMEM) and women's (PEWOMOM) movements, Youth, PENSA, Children's and
- * Evangelism ministries (docs/01 §2).
+ * Ministries and Departments. Berea's ministries are Children's, Evangelism,
+ * Pentecost Men's, Women's and Youth; its departments are Media, Ushering,
+ * Choir & Instrumentalists and Berean Theatre. Both live in the `ministry`
+ * table, told apart by `category` (migration 0023).
  */
 
-export const MINISTRY_CATEGORIES = ["movement", "ministry", "committee"] as const;
+export const MINISTRY_CATEGORIES = ["ministry", "department"] as const;
+export type MinistryCategory = (typeof MINISTRY_CATEGORIES)[number];
+
+/** Older values (movement, committee, blank) count as ministries. */
+export const asCategory = (v: unknown): MinistryCategory =>
+  v === "department" ? "department" : "ministry";
 
 const optionalText = z
   .string()
@@ -25,9 +31,9 @@ const optionalUuid = z
   );
 
 export const ministryFormSchema = z.object({
-  name: z.string().trim().min(1, "Ministry name is required").max(120),
+  name: z.string().trim().min(1, "Name is required").max(120),
   code: optionalText,
-  category: z.enum(MINISTRY_CATEGORIES).default("ministry"),
+  category: z.preprocess(asCategory, z.enum(MINISTRY_CATEGORIES)),
   description: optionalText,
   leader_member_id: optionalUuid,
   is_active: z.coerce.boolean().default(true),
@@ -48,8 +54,7 @@ export const ministryMemberSchema = z.object({
   member_id: z.string().uuid("Select a member"),
 });
 
-export const CATEGORY_LABELS: Record<(typeof MINISTRY_CATEGORIES)[number], string> = {
-  movement: "Movement",
+export const CATEGORY_LABELS: Record<MinistryCategory, string> = {
   ministry: "Ministry",
-  committee: "Committee",
+  department: "Department",
 };

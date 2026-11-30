@@ -99,7 +99,7 @@ export const REPORTS: ReportDefinition[] = [
   {
     key: "ministries",
     name: "Ministry summary",
-    description: "Ministries and movements with membership counts.",
+    description: "Ministries and departments with membership counts.",
     module: "Ministries",
     permission: "ministry.read",
     columns: [

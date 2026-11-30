@@ -6,7 +6,12 @@ import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input, Select, Textarea, Field } from "@/components/ui/field";
 import { Card, Alert } from "@/components/ui/primitives";
-import { MINISTRY_CATEGORIES, CATEGORY_LABELS } from "../schemas/ministry.schema";
+import {
+  MINISTRY_CATEGORIES,
+  CATEGORY_LABELS,
+  asCategory,
+  type MinistryCategory,
+} from "../schemas/ministry.schema";
 import type { FormState } from "../actions/ministry.actions";
 import type { Ministry } from "../repositories/ministry.repository";
 
@@ -30,14 +35,16 @@ export function MinistryForm({
   action,
   ministry,
   members,
-  submitLabel = "Save ministry",
+  submitLabel = "Save",
   cancelHref = "/ministries",
+  defaultCategory = "ministry",
 }: {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   ministry?: Ministry;
   members: MemberOption[];
   submitLabel?: string;
   cancelHref?: string;
+  defaultCategory?: MinistryCategory;
 }) {
   const [state, formAction] = useActionState<FormState, FormData>(action, {});
   const err = (k: string) => state.fieldErrors?.[k]?.[0];
@@ -48,19 +55,22 @@ export function MinistryForm({
 
       <Card className="p-5">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="name" label="Ministry name" required error={err("name")}>
+          <Field id="name" label="Name" required error={err("name")}>
             <Input
               name="name"
               defaultValue={ministry?.name ?? ""}
-              placeholder="e.g. Pentecost Men's Ministry"
+              placeholder="e.g. Youth Ministry or Choir & Instrumentalists"
             />
           </Field>
-          <Field id="code" label="Code" hint="Short label, e.g. PEMEM" error={err("code")}>
+          <Field id="code" label="Code" hint="Short label, e.g. PEMEM or CHOIR" error={err("code")}>
             <Input name="code" defaultValue={ministry?.code ?? ""} />
           </Field>
 
           <Field id="category" label="Type" error={err("category")}>
-            <Select name="category" defaultValue={ministry?.category ?? "ministry"}>
+            <Select
+              name="category"
+              defaultValue={ministry ? asCategory(ministry.category) : defaultCategory}
+            >
               {MINISTRY_CATEGORIES.map((c) => (
                 <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>
               ))}

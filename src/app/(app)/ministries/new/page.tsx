@@ -7,13 +7,18 @@ import { createClient } from "@/lib/supabase/server";
 import { MinistryForm } from "@/modules/ministries/components/ministry-form";
 import { createMinistryAction } from "@/modules/ministries/actions/ministry.actions";
 
-export const metadata: Metadata = { title: "Add ministry" };
+export const metadata: Metadata = { title: "Add a ministry or department" };
 
-export default async function NewMinistryPage() {
+export default async function NewMinistryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ type?: string }>;
+}) {
+  const isDepartment = (await searchParams).type === "department";
   const ctx = await getAuthContext();
   if (!ctx) redirect("/login");
   if (!can(ctx, "ministry.write")) {
-    return <Alert>You do not have permission to create ministries.</Alert>;
+    return <Alert>You do not have permission to add ministries or departments.</Alert>;
   }
 
   const supabase = await createClient();
@@ -26,11 +31,12 @@ export default async function NewMinistryPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Add ministry" />
+      <PageHeader title={isDepartment ? "Add a department" : "Add a ministry"} />
       <MinistryForm
         action={createMinistryAction}
         members={members ?? []}
-        submitLabel="Create ministry"
+        submitLabel={isDepartment ? "Create department" : "Create ministry"}
+        defaultCategory={isDepartment ? "department" : "ministry"}
       />
     </div>
   );

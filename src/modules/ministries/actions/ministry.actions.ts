@@ -45,7 +45,7 @@ export async function createMinistryAction(
     if (!result.ok) return { error: result.error.message };
     id = result.data.id;
   } catch (error) {
-    if (error instanceof ForbiddenError) return { error: "You cannot manage ministries." };
+    if (error instanceof ForbiddenError) return { error: "You cannot manage ministries or departments." };
     return { error: error instanceof Error ? error.message : "Could not save." };
   }
 
@@ -68,7 +68,7 @@ export async function updateMinistryAction(
     const result = await service.updateMinistry(ctx, ministryId, parsed.data);
     if (!result.ok) return { error: result.error.message };
   } catch (error) {
-    if (error instanceof ForbiddenError) return { error: "You cannot manage ministries." };
+    if (error instanceof ForbiddenError) return { error: "You cannot manage ministries or departments." };
     return { error: error instanceof Error ? error.message : "Could not save." };
   }
 
@@ -96,7 +96,7 @@ export async function addMinistryMemberAction(
   }
 
   revalidatePath(`/ministries/${ministryId}`);
-  return { success: "Member added to the ministry." };
+  return { success: "Member added." };
 }
 
 export async function removeMinistryMemberAction(formData: FormData): Promise<void> {

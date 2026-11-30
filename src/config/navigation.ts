@@ -45,7 +45,11 @@ export const NAV_SECTIONS: NavSection[] = [
         planned: true,
       },
       { label: "Home Cells", href: "/home-cells", permission: "homecell.read" },
-      { label: "Ministries", href: "/ministries", permission: "ministry.read" },
+      {
+        label: "Ministries & Departments",
+        href: "/ministries",
+        permission: "ministry.read",
+      },
       {
         label: "Leadership",
         href: "/leadership",

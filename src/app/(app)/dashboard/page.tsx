@@ -172,7 +172,7 @@ export default async function DashboardPage() {
         )}
         {can(ctx, "ministry.read") && (
           <Stat
-            label="Ministries"
+            label="Ministries & departments"
             value={data.ministryTotal}
             href="/ministries"
           />

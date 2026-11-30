@@ -187,7 +187,7 @@ export default async function MemberProfilePage({
           </div>
 
           <div>
-            <p className="text-xs text-muted-foreground">Ministries</p>
+            <p className="text-xs text-muted-foreground">Ministries & departments</p>
             {ministries.length > 0 ? (
               <ul className="mt-0.5 flex flex-wrap gap-1.5">
                 {ministries.map((m) => (
@@ -199,7 +199,7 @@ export default async function MemberProfilePage({
                 ))}
               </ul>
             ) : (
-              <p className="text-muted-foreground">No ministries</p>
+              <p className="text-muted-foreground">None yet</p>
             )}
           </div>
 
