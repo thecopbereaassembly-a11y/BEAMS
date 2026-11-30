@@ -1,107 +1,191 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { EyeOff, FolderLock, Inbox, Lock, PhoneCall, UserCog } from "lucide-react";
 import { getAuthContext } from "@/lib/auth/context";
 import { can } from "@/shared/rbac/can";
-import { Card, Badge, PageHeader, Alert, EmptyState } from "@/components/ui/primitives";
-import { createClient } from "@/lib/supabase/server";
-import { listCounsellingCases, CASE_STATUS_LABELS, type CASE_STATUSES } from "@/modules/care/care.module";
-import { CounsellingCaseForm } from "@/modules/care/care-forms";
-import { createCounsellingAction } from "@/modules/care/care.actions";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, EmptyState, PageHeader } from "@/components/ui/primitives";
+import { cn } from "@/lib/utils";
+import { EXPERTISE_AREAS, isExpertiseArea } from "@/modules/counselling/counselling.schema";
+import {
+  listCounsellors,
+  listInbox,
+  listMyConversations,
+} from "@/modules/counselling/counselling.service";
+import { CounsellorCard } from "@/modules/counselling/components/counsellor-card";
+import { ConversationList } from "@/modules/counselling/components/conversation-list";
 
 export const metadata: Metadata = { title: "Counselling" };
 
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", { timeZone: "Africa/Accra" });
-
-export default async function CounsellingPage() {
+export default async function CounsellingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ area?: string }>;
+}) {
   const ctx = await getAuthContext();
-  if (!ctx) redirect("/login");
+  if (!ctx) redirect("/login?next=/counselling");
 
-  // Confidential: an explicit permission is required, and we say so plainly
-  // rather than showing an empty list that looks like "no cases exist".
-  if (!can(ctx, "counselling.read")) {
-    return (
-      <div className="mx-auto max-w-2xl">
-        <PageHeader title="Counselling" />
-        <Alert>
-          These records are confidential and require specific authorisation. If you
-          need access, ask the Presiding Elder or an administrator.
-        </Alert>
-      </div>
-    );
-  }
+  const { area } = await searchParams;
+  const isCounsellor = can(ctx, "counselling.counsel");
+  const [counsellors, mine, inbox] = await Promise.all([
+    listCounsellors(ctx),
+    listMyConversations(ctx),
+    isCounsellor ? listInbox(ctx) : Promise.resolve([]),
+  ]);
 
-  const result = await listCounsellingCases(ctx);
-  if (!result.ok) return <Alert>{result.error.message}</Alert>;
-  const cases = result.data;
-
-  const canWrite = can(ctx, "counselling.write");
-  const supabase = await createClient();
-  const { data: members } = canWrite
-    ? await supabase
-        .from("member")
-        .select("id, first_name, last_name, preferred_name")
-        .eq("assembly_id", ctx.assemblyId ?? "")
-        .is("deleted_at", null)
-        .order("last_name")
-    : { data: [] };
+  const filter = area && isExpertiseArea(area) ? area : null;
+  const shown = filter ? counsellors.filter((c) => c.expertise.includes(filter)) : counsellors;
+  const areasInUse = EXPERTISE_AREAS.filter((a) => counsellors.some((c) => c.expertise.includes(a)));
+  const inboxUnread = inbox.filter((c) => c.unread).length;
+  const meListed = counsellors.some((c) => c.isMe);
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-5xl">
       <PageHeader
         title="Counselling"
-        description="Confidential pastoral records — every action is audited."
+        description="Talk privately with one of the church's counsellors. You choose who — and whether they see your name."
       />
 
-      <div className="mb-5">
-        <Alert tone="warning">
-          🔒 Confidential. Only authorised counsellors can see these records, and
-          every view and change is logged.
-        </Alert>
-      </div>
-
-      {canWrite && (
-        <Card className="mb-5 p-5">
-          <h2 className="text-sm font-semibold">Open a case</h2>
-          <div className="mt-3">
-            <CounsellingCaseForm
-              action={createCounsellingAction}
-              members={(members ?? []).map((m) => ({
-                id: m.id,
-                label: `${m.preferred_name?.trim() || m.first_name} ${m.last_name}`,
-              }))}
-            />
-          </div>
-        </Card>
+      {(isCounsellor || can(ctx, "counselling.read")) && (
+        <div className="mb-6 grid gap-3 sm:grid-cols-2">
+          {isCounsellor && (
+            <Card className="border-primary/30 bg-primary/5 p-4">
+              <p className="font-medium">You&apos;re a counsellor</p>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                {meListed
+                  ? inboxUnread > 0
+                    ? `${inboxUnread} conversation${inboxUnread === 1 ? " has" : "s have"} new messages.`
+                    : "Members can find you in the directory below."
+                  : "Set up your profile so members can find you."}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link href="/counselling/inbox" className={cn(buttonVariants({ size: "sm" }))}>
+                  <Inbox aria-hidden className="h-4 w-4" />
+                  My inbox
+                  {inboxUnread > 0 && (
+                    <span className="rounded-full bg-primary-foreground px-1.5 text-xs font-semibold text-primary">
+                      {inboxUnread}
+                    </span>
+                  )}
+                </Link>
+                <Link
+                  href="/counselling/profile"
+                  className={cn(buttonVariants({ size: "sm", variant: meListed ? "outline" : "primary" }))}
+                >
+                  <UserCog aria-hidden className="h-4 w-4" />
+                  {meListed ? "Edit my profile" : "Set up my profile"}
+                </Link>
+              </div>
+            </Card>
+          )}
+          {can(ctx, "counselling.read") && (
+            <Link href="/counselling/cases" className="group block">
+              <Card className="h-full p-4 transition-colors group-hover:border-primary/40">
+                <p className="flex items-center gap-2 font-medium group-hover:underline">
+                  <FolderLock aria-hidden className="h-4 w-4" />
+                  Pastoral case files
+                </p>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  Confidential records kept by the pastorate. Separate from members&apos; private chats.
+                </p>
+              </Card>
+            </Link>
+          )}
+        </div>
       )}
 
-      {cases.length === 0 ? (
-        <EmptyState
-          title="No counselling cases"
-          description="Cases opened here are visible only to authorised counsellors."
-        />
-      ) : (
-        <ul className="space-y-2">
-          {cases.map((c) => (
-            <li key={c.id}>
-              <Link href={`/counselling/${c.id}`} className="group block">
-                <Card className="flex items-center justify-between gap-3 p-4 transition-colors group-hover:border-primary/40">
-                  <div className="min-w-0">
-                    <p className="font-medium group-hover:underline">{c.subjectName}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {c.title || "No subject recorded"} · opened {formatDate(c.opened_on)}
-                    </p>
-                  </div>
-                  <Badge className="shrink-0">
-                    {CASE_STATUS_LABELS[c.status as (typeof CASE_STATUSES)[number]] ?? c.status}
-                  </Badge>
-                </Card>
+      {mine.length > 0 && (
+        <section className="mb-8" aria-labelledby="my-conversations">
+          <h2 id="my-conversations" className="mb-3 text-base font-semibold">
+            Your conversations
+          </h2>
+          <ConversationList items={mine} />
+        </section>
+      )}
+
+      <section aria-labelledby="choose" className="mb-8">
+        <h2 id="choose" className="text-base font-semibold">
+          Choose a counsellor
+        </h2>
+        <p className="mt-0.5 text-sm text-muted-foreground">
+          Read about each counsellor and pick the one you&apos;re most comfortable with.
+        </p>
+
+        {areasInUse.length > 1 && (
+          <nav aria-label="Filter by area" className="mt-3 flex flex-wrap gap-2">
+            <Link
+              href="/counselling"
+              className={cn(
+                "rounded-full border px-3 py-1.5 text-sm",
+                !filter ? "border-primary bg-primary/10 font-medium text-primary" : "hover:border-primary/40",
+              )}
+            >
+              All
+            </Link>
+            {areasInUse.map((a) => (
+              <Link
+                key={a}
+                href={`/counselling?area=${encodeURIComponent(a)}`}
+                className={cn(
+                  "rounded-full border px-3 py-1.5 text-sm",
+                  filter === a ? "border-primary bg-primary/10 font-medium text-primary" : "hover:border-primary/40",
+                )}
+              >
+                {a}
               </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+            ))}
+          </nav>
+        )}
+
+        <div className="mt-4">
+          {shown.length === 0 ? (
+            <EmptyState
+              title={filter ? "No counsellors for this area yet" : "No counsellors are listed yet"}
+              description={
+                filter
+                  ? "Try another area, or choose any counsellor — they can point you to the right person."
+                  : "In the meantime, please speak to the Presiding Elder or any church leader after service."
+              }
+            />
+          ) : (
+            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {shown.map((c) => (
+                <li key={c.profileId}>
+                  <CounsellorCard counsellor={c} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      <Card className="grid gap-4 p-5 text-sm sm:grid-cols-3">
+        <div className="flex gap-3">
+          <Lock aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+          <p>
+            <span className="font-medium">Private.</span> Only you and the counsellor you choose can read
+            your conversation — not church administrators or other leaders.
+          </p>
+        </div>
+        <div className="flex gap-3">
+          <EyeOff aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+          <p>
+            <span className="font-medium">Anonymous if you like.</span> Choose &ldquo;Stay anonymous&rdquo;
+            and the counsellor won&apos;t see your name, photo or number.
+          </p>
+        </div>
+        <div className="flex gap-3">
+          <PhoneCall aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
+          <p>
+            <span className="font-medium">In an emergency</span>, if you or someone else is in danger, call{" "}
+            <a href="tel:112" className="font-semibold underline underline-offset-4">
+              112
+            </a>{" "}
+            now.
+          </p>
+        </div>
+      </Card>
     </div>
   );
 }

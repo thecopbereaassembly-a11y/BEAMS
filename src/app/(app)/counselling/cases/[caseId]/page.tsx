@@ -60,10 +60,10 @@ export default async function CounsellingCasePage({
   return (
     <div className="mx-auto max-w-3xl">
       <Link
-        href="/counselling"
+        href="/counselling/cases"
         className="mb-3 inline-block text-sm text-muted-foreground hover:text-foreground hover:underline"
       >
-        ← Back to counselling
+        ← Back to case files
       </Link>
 
       <PageHeader title={subjectName} description={record.title ?? undefined} />

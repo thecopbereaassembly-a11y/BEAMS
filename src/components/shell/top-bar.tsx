@@ -19,16 +19,18 @@ export function TopBar({
   userName,
   assemblyName,
   avatarUrl = null,
+  badges,
 }: {
   ctx: AuthContext;
   userName: string;
   assemblyName: string;
   avatarUrl?: string | null;
+  badges?: Record<string, number>;
 }) {
   return (
     <header className="sticky top-0 z-40 flex h-14 print:hidden shrink-0 items-center gap-2 border-b bg-card px-3 sm:gap-3 sm:px-4">
       <MobileNav
-        sections={visibleNavSections(ctx)}
+        sections={visibleNavSections(ctx, badges)}
         userName={userName}
         signOut={signOut}
       />

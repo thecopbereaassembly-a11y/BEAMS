@@ -8,17 +8,26 @@ import { NavLinks } from "./nav-links";
  * Sections with no visible items disappear entirely, so a Home Cell Leader
  * simply never sees "Finance". Used by both the sidebar and the mobile drawer.
  */
-export function visibleNavSections(ctx: AuthContext): NavSection[] {
+export function visibleNavSections(
+  ctx: AuthContext,
+  badges: Record<string, number> = {},
+): NavSection[] {
   return NAV_SECTIONS.map((section) => ({
     ...section,
-    items: section.items.filter(
-      (item) => !item.permission || can(ctx, item.permission),
-    ),
+    items: section.items
+      .filter((item) => !item.permission || can(ctx, item.permission))
+      .map((item) => (badges[item.href] ? { ...item, badge: badges[item.href] } : item)),
   })).filter((section) => section.items.length > 0);
 }
 
 /** Desktop/tablet-landscape sidebar. Phones use the drawer in MobileNav. */
-export function AppSidebar({ ctx }: { ctx: AuthContext }) {
+export function AppSidebar({
+  ctx,
+  badges,
+}: {
+  ctx: AuthContext;
+  badges?: Record<string, number>;
+}) {
   return (
     <nav
       aria-label="Main navigation"
@@ -41,7 +50,7 @@ export function AppSidebar({ ctx }: { ctx: AuthContext }) {
         </span>
       </Link>
 
-      <NavLinks sections={visibleNavSections(ctx)} />
+      <NavLinks sections={visibleNavSections(ctx, badges)} />
     </nav>
   );
 }

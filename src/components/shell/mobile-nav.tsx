@@ -22,6 +22,7 @@ export function MobileNav({
   signOut: () => Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
+  const unread = sections.some((s) => s.items.some((i) => i.badge));
   const pathname = usePathname();
   const closeButton = useRef<HTMLButtonElement>(null);
   const openButton = useRef<HTMLButtonElement>(null);
@@ -50,12 +51,15 @@ export function MobileNav({
         ref={openButton}
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Open menu"
+        aria-label={unread ? "Open menu (new messages)" : "Open menu"}
         aria-expanded={open}
         aria-controls="mobile-menu"
-        className="-ml-1 flex h-10 w-10 items-center justify-center rounded-md hover:bg-muted lg:hidden"
+        className="relative -ml-1 flex h-10 w-10 items-center justify-center rounded-md hover:bg-muted lg:hidden"
       >
         <Menu aria-hidden className="h-5 w-5" />
+        {unread && (
+          <span aria-hidden className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-card" />
+        )}
       </button>
 
       {open && (

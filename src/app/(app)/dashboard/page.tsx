@@ -20,6 +20,7 @@ import { UpcomingProgramsCard } from "@/modules/home/upcoming-programs-card";
 import { QuickActions } from "@/modules/home/quick-actions";
 import { getWhatsAppGroupUrl } from "@/modules/home/community.service";
 import { isGivingEnabled } from "@/modules/giving/paystack";
+import { unreadCounsellingCount } from "@/modules/counselling/counselling.service";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -55,7 +56,7 @@ export default async function DashboardPage() {
   if (!ctx) redirect("/login");
 
   const supabase = await createClient();
-  const [data, verse, announcements, programs, whatsappUrl, { data: me }] =
+  const [data, verse, announcements, programs, whatsappUrl, { data: me }, counsellingUnread] =
     await Promise.all([
       getDashboardData(ctx),
       getVerseOfTheDay(),
@@ -67,6 +68,7 @@ export default async function DashboardPage() {
         .select("full_name")
         .eq("id", ctx.userId)
         .maybeSingle(),
+      unreadCounsellingCount(ctx),
     ]);
   const firstName = me?.full_name?.split(/\s+/)[0] ?? "there";
   const hour = Number(
@@ -111,6 +113,7 @@ export default async function DashboardPage() {
           ctx={ctx}
           whatsappUrl={whatsappUrl}
           givingEnabled={isGivingEnabled()}
+          counsellingUnread={counsellingUnread}
         />
       </div>
 

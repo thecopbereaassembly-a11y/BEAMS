@@ -3783,6 +3783,150 @@ export type Database = {
         };
         Relationships: [];
       };
+      counsellor_profile: {
+        Row: {
+          id: string;
+          assembly_id: string;
+          app_user_id: string;
+          display_name: string;
+          title: string | null;
+          expertise: string[];
+          bio: string | null;
+          availability: string | null;
+          is_accepting: boolean;
+          is_listed: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          assembly_id: string;
+          app_user_id: string;
+          display_name: string;
+          title?: string | null;
+          expertise?: string[];
+          bio?: string | null;
+          availability?: string | null;
+          is_accepting?: boolean;
+          is_listed?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          assembly_id?: string;
+          app_user_id?: string;
+          display_name?: string;
+          title?: string | null;
+          expertise?: string[];
+          bio?: string | null;
+          availability?: string | null;
+          is_accepting?: boolean;
+          is_listed?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      counselling_conversation: {
+        Row: {
+          id: string;
+          assembly_id: string;
+          counsellor_user_id: string;
+          is_anonymous: boolean;
+          requester_label: string;
+          requester_member_id: string | null;
+          requester_phone: string | null;
+          topic: string | null;
+          status: string;
+          last_message_at: string;
+          last_sender: string;
+          requester_read_at: string | null;
+          counsellor_read_at: string | null;
+          closed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          assembly_id: string;
+          counsellor_user_id: string;
+          is_anonymous: boolean;
+          requester_label: string;
+          requester_member_id?: string | null;
+          requester_phone?: string | null;
+          topic?: string | null;
+          status?: string;
+          last_message_at?: string;
+          last_sender?: string;
+          requester_read_at?: string | null;
+          counsellor_read_at?: string | null;
+          closed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          assembly_id?: string;
+          counsellor_user_id?: string;
+          is_anonymous?: boolean;
+          requester_label?: string;
+          requester_member_id?: string | null;
+          requester_phone?: string | null;
+          topic?: string | null;
+          status?: string;
+          last_message_at?: string;
+          last_sender?: string;
+          requester_read_at?: string | null;
+          counsellor_read_at?: string | null;
+          closed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      counselling_conversation_owner: {
+        Row: {
+          conversation_id: string;
+          app_user_id: string;
+          created_at: string;
+        };
+        Insert: {
+          conversation_id: string;
+          app_user_id: string;
+          created_at?: string;
+        };
+        Update: {
+          conversation_id?: string;
+          app_user_id?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      counselling_message: {
+        Row: {
+          id: string;
+          conversation_id: string;
+          sender: string;
+          body: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          conversation_id: string;
+          sender: string;
+          body: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          conversation_id?: string;
+          sender?: string;
+          body?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       online_payment: {
         Row: {
           id: string;
@@ -5079,6 +5223,10 @@ export type Database = {
       assign_member_no: {
         Args: { p_member: string };
         Returns: string | null;
+      };
+      permission_holders: {
+        Args: { p_assembly: string; p_perm: string };
+        Returns: string[];
       };
       auth_assembly_id: {
         Args: Record<string, never>;

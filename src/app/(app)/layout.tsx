@@ -11,6 +11,7 @@ import {
   mustCompleteProfile,
 } from "@/modules/membership/services/self-profile.service";
 import { photoUrl } from "@/modules/membership/services/member-photo.service";
+import { unreadCounsellingCount } from "@/modules/counselling/counselling.service";
 
 /**
  * Authenticated app shell. Resolves the AuthContext once (React `cache`
@@ -28,7 +29,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   const supabase = await createClient();
 
-  const [{ data: profile }, { data: assembly }, avatarUrl] = await Promise.all([
+  const [{ data: profile }, { data: assembly }, avatarUrl, unreadCounselling] = await Promise.all([
     supabase
       .from("app_user")
       .select("full_name")
@@ -42,7 +43,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           .maybeSingle()
       : Promise.resolve({ data: null }),
     photoUrl(profileStatus.photoPath),
+    unreadCounsellingCount(ctx),
   ]);
+  const badges = { "/counselling": unreadCounselling };
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -51,6 +54,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         userName={profile?.full_name ?? "User"}
         assemblyName={assembly?.name ?? "No assembly"}
         avatarUrl={avatarUrl}
+        badges={badges}
       />
       <ConnectivityBanner />
       {!profileStatus.complete && (
@@ -67,7 +71,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       {/* The page itself scrolls (not an inner box), so phones get native
           scrolling, pull-to-refresh and a collapsing address bar. */}
       <div className="flex flex-1">
-        <AppSidebar ctx={ctx} />
+        <AppSidebar ctx={ctx} badges={badges} />
         <main className="min-w-0 flex-1 px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 print:p-0">
           {children}
         </main>

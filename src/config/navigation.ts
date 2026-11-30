@@ -7,6 +7,8 @@ export interface NavItem {
   permission?: Permission;
   /** Not yet implemented — shown muted. */
   planned?: boolean;
+  /** A count shown beside the label (e.g. unread conversations). */
+  badge?: number;
 }
 
 export interface NavSection {
@@ -65,11 +67,9 @@ export const NAV_SECTIONS: NavSection[] = [
         href: "/shepherding",
         permission: "shepherding.read",
       },
-      {
-        label: "Counselling",
-        href: "/counselling",
-        permission: "counselling.read",
-      },
+      // Everyone can talk to a counsellor. The pastoral case files inside it
+      // still need counselling.read.
+      { label: "Counselling", href: "/counselling" },
       { label: "Welfare", href: "/welfare", permission: "welfare.read" },
       { label: "Prayer", href: "/prayer-requests", permission: "prayer.read" },
       {

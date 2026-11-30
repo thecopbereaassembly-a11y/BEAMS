@@ -25,6 +25,7 @@ export const PERMISSIONS = [
   "shepherding.write",
   "counselling.read",
   "counselling.write",
+  "counselling.counsel",
   "welfare.read",
   "welfare.write",
   "evangelism.read",
@@ -59,6 +60,7 @@ export type Permission = (typeof PERMISSIONS)[number];
 export const SENSITIVE_PERMISSIONS = new Set<Permission>([
   "counselling.read",
   "counselling.write",
+  "counselling.counsel",
   "welfare.read",
   "welfare.write",
   "finance.read",

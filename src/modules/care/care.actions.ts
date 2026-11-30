@@ -52,7 +52,7 @@ export async function createCounsellingAction(
     return { error: error instanceof Error ? error.message : "Could not save." };
   }
 
-  revalidatePath("/counselling");
+  revalidatePath("/counselling/cases");
   return { success: "Case opened." };
 }
 
@@ -80,7 +80,7 @@ export async function addCounsellingSessionAction(
     return { error: error instanceof Error ? error.message : "Could not save." };
   }
 
-  revalidatePath(`/counselling/${caseId}`);
+  revalidatePath(`/counselling/cases/${caseId}`);
   return { success: "Session recorded." };
 }
 

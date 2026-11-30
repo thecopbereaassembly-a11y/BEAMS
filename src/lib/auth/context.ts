@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { PERMISSIONS, type Permission, isPermission } from "@/shared/rbac/permissions";
 import type { AuthContext } from "@/shared/rbac/can";
+import { grantedPermissionIds } from "@/shared/rbac/effective";
 
 /**
  * Builds the request's AuthContext from JWT claims + the LIVE permission matrix.
@@ -66,16 +67,15 @@ export const getAuthContext = cache(async (): Promise<AuthContext | null> => {
     const roleIds = (assignments ?? []).map((a) => a.role_id);
 
     if (roleIds.length > 0) {
-      // 2. Granted permission ids for those roles (global default or this
-      //    assembly's override).
+      // 2. Grant rows for those roles — global defaults and this assembly's
+      //    overrides, granted or not, so an override can switch a default off.
       const { data: grants } = await supabase
         .from("role_permission")
-        .select("permission_id, assembly_id")
+        .select("role_id, permission_id, assembly_id, is_granted")
         .in("role_id", roleIds)
-        .eq("is_granted", true)
         .or(`assembly_id.eq.${assemblyId},assembly_id.is.null`);
 
-      const permissionIds = [...new Set((grants ?? []).map((g) => g.permission_id))];
+      const permissionIds = [...grantedPermissionIds(grants ?? [])];
 
       if (permissionIds.length > 0) {
         // 3. Resolve ids → keys.

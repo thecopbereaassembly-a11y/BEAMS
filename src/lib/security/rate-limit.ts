@@ -70,6 +70,10 @@ export const LIMITS = {
   signUp: { limit: 5, windowMs: 60 * 60_000 },
   webhook: { limit: 120, windowMs: 60_000 },
   export: { limit: 20, windowMs: 60_000 },
+  /** Starting counselling conversations (per person). */
+  counselStart: { limit: 5, windowMs: 60 * 60_000 },
+  /** Counselling chat messages (per person) — generous for real typing. */
+  counselMessage: { limit: 30, windowMs: 60_000 },
 } as const;
 
 /** Best-effort client identity from proxy headers. */

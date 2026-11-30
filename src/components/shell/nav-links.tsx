@@ -56,7 +56,7 @@ export function NavLinks({
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "block rounded-md px-2 text-sm transition-colors",
+                        "flex items-center justify-between gap-2 rounded-md px-2 text-sm transition-colors",
                         large ? "py-2.5 text-base" : "py-1.5",
                         active
                           ? "bg-primary/10 font-medium text-primary"
@@ -64,6 +64,13 @@ export function NavLinks({
                       )}
                     >
                       {item.label}
+                      {item.badge ? (
+                        <span className="min-w-5 rounded-full bg-primary px-1.5 text-center text-xs font-semibold leading-5 text-primary-foreground">
+                          <span className="sr-only">, </span>
+                          {item.badge > 99 ? "99+" : item.badge}
+                          <span className="sr-only"> unread</span>
+                        </span>
+                      ) : null}
                     </Link>
                   )}
                 </li>

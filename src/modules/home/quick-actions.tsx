@@ -7,6 +7,7 @@ import {
   HeartHandshake,
   Megaphone,
   MessageCircle,
+  MessageSquareHeart,
   QrCode,
   ScanLine,
   UserRound,
@@ -19,6 +20,7 @@ interface Action {
   icon: LucideIcon;
   external?: boolean;
   highlight?: boolean;
+  badge?: number;
 }
 
 /** Big, thumb-friendly shortcuts at the top of Home. Only shows what the person can use. */
@@ -26,10 +28,12 @@ export function QuickActions({
   ctx,
   whatsappUrl,
   givingEnabled,
+  counsellingUnread = 0,
 }: {
   ctx: AuthContext;
   whatsappUrl: string | null;
   givingEnabled: boolean;
+  counsellingUnread?: number;
 }) {
   const actions: Action[] = [
     givingEnabled && {
@@ -55,6 +59,12 @@ export function QuickActions({
       href: "/prayer-requests",
       icon: HeartHandshake,
     },
+    {
+      label: "Counselling",
+      href: "/counselling",
+      icon: MessageSquareHeart,
+      badge: counsellingUnread,
+    },
     { label: "Read Bible", href: "/bible", icon: BookOpen },
     // Soft hyphen: wraps as "Announce-ments" on the narrowest phones.
     { label: "Announce­ments", href: "/announcements", icon: Megaphone },
@@ -70,16 +80,22 @@ export function QuickActions({
   return (
     <nav
       aria-label="Quick actions"
-      className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-5 xl:grid-cols-9"
+      className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-5"
     >
       {actions.map((a) => {
         const Icon = a.icon;
-        const className = `flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border bg-card p-2 text-center text-[13px] font-medium sm:p-3 sm:text-sm transition-colors hover:border-primary/50 hover:bg-primary/5 ${
+        const className = `relative flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border bg-card p-2 text-center text-[13px] font-medium sm:p-3 sm:text-sm transition-colors hover:border-primary/50 hover:bg-primary/5 ${
           a.highlight ? "border-primary/30" : ""
         } ${a.label === "WhatsApp group" ? "text-[#128C7E] dark:text-[#25D366]" : ""}`;
         const body = (
           <>
             <Icon aria-hidden className="h-6 w-6" strokeWidth={1.75} />
+            {a.badge ? (
+              <span className="absolute right-2 top-2 min-w-5 rounded-full bg-primary px-1.5 text-center text-xs font-semibold leading-5 text-primary-foreground">
+                {a.badge > 99 ? "99+" : a.badge}
+                <span className="sr-only"> new</span>
+              </span>
+            ) : null}
             <span className="max-w-full leading-tight [hyphens:manual] [overflow-wrap:anywhere]">
               {a.label}
             </span>

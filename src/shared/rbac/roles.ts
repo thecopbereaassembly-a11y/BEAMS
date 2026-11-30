@@ -1,5 +1,6 @@
 /**
- * The 14 system roles. Keys match docs/schema/96_seed_rbac.sql and
+ * The system roles. Keys match docs/schema/96_seed_rbac.sql (plus usher and
+ * counsellor, added in migrations 0020 and 0022) and
  * docs/09-permission-matrix.md. Lower rank = higher authority.
  */
 export const ROLES = [
@@ -13,7 +14,9 @@ export const ROLES = [
   { key: "financial_secretary", name: "Financial Secretary", rank: 55 },
   { key: "ministry_leader", name: "Ministry Leader", rank: 60 },
   { key: "home_cell_leader", name: "Home Cell Leader", rank: 60 },
+  { key: "counsellor", name: "Counsellor", rank: 65 },
   { key: "media_team", name: "Media Team", rank: 70 },
+  { key: "usher", name: "Usher", rank: 75 },
   { key: "church_worker", name: "Church Worker", rank: 80 },
   { key: "member", name: "Member", rank: 90 },
   { key: "auditor", name: "Read-only Auditor", rank: 100 },

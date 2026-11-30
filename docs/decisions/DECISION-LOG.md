@@ -5,6 +5,32 @@ consequences. Newest at top. Status: **Accepted** unless noted.
 
 ---
 
+## ADR-015 — Counselling for everyone: counsellor directory and private chats
+**Status:** Accepted (Nov 2026)
+**Decision:** Every signed-in person sees **Counselling**. Leaders given the new
+**Counsellor** role (`counselling.counsel`) publish a directory profile (name,
+title, areas of expertise, bio, when they reply, taking-new on/off). A member
+chooses a counsellor and starts a private chat, choosing to **stay anonymous**
+(the counsellor sees "Anonymous · K7Q2") or **show their name** (name and photo,
+and optionally phone). The existing pastoral case files move to
+`/counselling/cases` and still need `counselling.read`.
+**Privacy:** Only the two participants can read a conversation: RLS has no
+super-admin bypass, and the server checks the same thing before every read and
+write. Who started a conversation sits in `counselling_conversation_owner`,
+readable only by that person; the counsellor's code path never reads it. A
+counsellor whose role is removed loses access at once; members keep their
+history but can't send to them. Conversations and messages are deliberately
+**not** copied into `activity_log` (whose generic trigger stores whole rows),
+an exception to ADR-010 so names and messages never reach `audit.read`
+holders. Only the database operator (service role) could link an anonymous
+chat to a person.
+**Delivery:** New messages arrive by polling every 4 s while the chat is open
+(no Realtime set-up); unread counts show on the menu and the Home tile. No
+email alerts yet — they need the Resend integration switched on.
+**Also fixed:** a role's per-assembly override now wins over its global default
+in `auth_has_permission()`, `my_permissions()` and the app's permission
+loader. Before, unticking a default in Roles & Permissions didn't remove it.
+
 ## ADR-014 — Online giving through Paystack
 **Status:** Accepted (Nov 2026) · supersedes the "record-and-reconcile only"
 part of O-3 for gifts made in the app.
