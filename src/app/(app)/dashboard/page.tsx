@@ -5,6 +5,16 @@ import { getAuthContext } from "@/lib/auth/context";
 import { can } from "@/shared/rbac/can";
 import { Card, Badge, Alert } from "@/components/ui/primitives";
 import { buttonVariants } from "@/components/ui/button";
+import {
+  Activity,
+  AlertTriangle,
+  CalendarDays,
+  Home,
+  Layers,
+  TrendingUp,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { getDashboardData } from "@/modules/dashboard/services/dashboard.service";
 import {
   AttendanceChart,
@@ -29,21 +39,54 @@ function Stat({
   value,
   hint,
   href,
+  icon: Icon,
+  tone,
 }: {
   label: string;
   value: string | number;
   hint?: string;
   href?: string;
+  icon: LucideIcon;
+  tone: "primary" | "success" | "info" | "gold";
 }) {
+  const tones = {
+    primary: {
+      border: "border-l-primary",
+      icon: "bg-primary/10 text-primary",
+    },
+    success: {
+      border: "border-l-success",
+      icon: "bg-success/10 text-success",
+    },
+    info: {
+      border: "border-l-info",
+      icon: "bg-info/10 text-info",
+    },
+    gold: {
+      border: "border-l-accent",
+      icon: "bg-accent/30 text-accent-foreground",
+    },
+  } as const;
+  const color = tones[tone];
+
   const body = (
-    <Card className="h-full p-4 transition-colors hover:border-primary/40">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-1.5 text-2xl font-semibold tabular-nums">{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
+    <Card
+      className={`h-full border-l-2 ${color.border} p-4 transition-all hover:-translate-y-0.5 hover:shadow-sm`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm text-muted-foreground">{label}</p>
+          <p className="mt-1.5 text-2xl font-semibold tabular-nums">{value}</p>
+          {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
+        </div>
+        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${color.icon}`}>
+          <Icon aria-hidden className="h-5 w-5" strokeWidth={1.8} />
+        </span>
+      </div>
     </Card>
   );
   return href ? (
-    <Link href={href} className="block">
+    <Link href={href} className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       {body}
     </Link>
   ) : (
@@ -101,11 +144,24 @@ export default async function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <div className="mb-5">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {greeting}, {firstName}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{todayLabel}</p>
+      <div className="relative mb-5 overflow-hidden rounded-xl border border-primary/15 bg-gradient-to-r from-primary/10 via-card to-info/10 px-4 py-5 sm:px-6 sm:py-6">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-accent/20 blur-3xl"
+        />
+        <div className="relative">
+          <p className="mb-2 inline-flex items-center gap-2 rounded-full bg-card/70 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary">
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-success" />
+            Assembly overview
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            {greeting}, {firstName}
+          </h1>
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+            <CalendarDays aria-hidden className="h-4 w-4 text-primary/80" />
+            {todayLabel}
+          </p>
+        </div>
       </div>
 
       <div className="mb-5">
@@ -153,6 +209,8 @@ export default async function DashboardPage() {
                 : "No new this month"
             }
             href="/members"
+            icon={Users}
+            tone="primary"
           />
         )}
         {can(ctx, "attendance.read") && (
@@ -165,24 +223,37 @@ export default async function DashboardPage() {
                 : "No sessions yet"
             }
             href="/attendance"
+            icon={Activity}
+            tone="success"
           />
         )}
         {can(ctx, "homecell.read") && (
-          <Stat label="Home cells" value={data.cellTotal} href="/home-cells" />
+          <Stat
+            label="Home cells"
+            value={data.cellTotal}
+            href="/home-cells"
+            icon={Home}
+            tone="info"
+          />
         )}
         {can(ctx, "ministry.read") && (
           <Stat
             label="Ministries & departments"
             value={data.ministryTotal}
             href="/ministries"
+            icon={Layers}
+            tone="gold"
           />
         )}
       </div>
 
       {/* Needs attention */}
       {attentionItems.length > 0 && (
-        <Card className="mt-5 p-5">
-          <h2 className="text-sm font-semibold">Needs attention</h2>
+        <Card className="mt-5 border-warning/25 bg-warning/5 p-5">
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <AlertTriangle aria-hidden className="h-4 w-4 text-warning" />
+            Needs attention
+          </h2>
           <ul className="mt-2 space-y-1.5">
             {attentionItems.map((item) => (
               <li key={item.text} className="flex items-center gap-2 text-sm">
@@ -203,7 +274,10 @@ export default async function DashboardPage() {
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         {can(ctx, "attendance.read") && (
           <Card className="p-5">
-            <h2 className="text-sm font-semibold">Attendance trend</h2>
+            <h2 className="flex items-center gap-2 text-sm font-semibold">
+              <Activity aria-hidden className="h-4 w-4 text-success" />
+              Attendance trend
+            </h2>
             <p className="mb-2 text-xs text-muted-foreground">
               Last 8 services
             </p>
@@ -212,7 +286,10 @@ export default async function DashboardPage() {
         )}
         {can(ctx, "member.read") && (
           <Card className="p-5">
-            <h2 className="text-sm font-semibold">Membership growth</h2>
+            <h2 className="flex items-center gap-2 text-sm font-semibold">
+              <TrendingUp aria-hidden className="h-4 w-4 text-info" />
+              Membership growth
+            </h2>
             <p className="mb-2 text-xs text-muted-foreground">Last 6 months</p>
             <GrowthChart data={data.growth} />
           </Card>
