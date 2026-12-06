@@ -29,12 +29,17 @@ export interface RowError {
 }
 
 export interface ParseResult {
-  valid: MemberImportRow[];
+  valid: ParsedMemberImportRow[];
   errors: RowError[];
   totalRows: number;
   mappedFields: string[];
   unmappedHeaders: string[];
   truncated: boolean;
+}
+
+export interface ParsedMemberImportRow {
+  values: MemberImportRow;
+  providedFields: (keyof MemberImportRow)[];
 }
 
 const FALLBACK_MSG = "Invalid value";
@@ -112,7 +117,7 @@ export async function parseMemberWorkbook(buffer: ArrayBuffer | Buffer): Promise
   });
 
   const mappedFields = [...new Set(colToField.values())];
-  const valid: MemberImportRow[] = [];
+  const valid: ParsedMemberImportRow[] = [];
   const errors: RowError[] = [];
   let totalRows = 0;
   let truncated = false;
@@ -145,14 +150,35 @@ export async function parseMemberWorkbook(buffer: ArrayBuffer | Buffer): Promise
     // Apply loose-value normalization before schema validation.
     if (typeof raw.gender === "string") raw.gender = normalizeGender(raw.gender) || undefined;
     if (typeof raw.marital_status === "string") raw.marital_status = normalizeMarital(raw.marital_status) || undefined;
-    raw.current_status = normalizeStatus(typeof raw.current_status === "string" ? raw.current_status : "");
-    raw.is_water_baptized = normalizeBoolean(typeof raw.is_water_baptized === "string" ? raw.is_water_baptized : "");
-    raw.is_holy_spirit_baptized = normalizeBoolean(typeof raw.is_holy_spirit_baptized === "string" ? raw.is_holy_spirit_baptized : "");
+    if (typeof raw.current_status === "string" && raw.current_status !== "") {
+      raw.current_status = normalizeStatus(raw.current_status);
+    } else {
+      delete raw.current_status;
+    }
+    if (typeof raw.is_water_baptized === "string" && raw.is_water_baptized !== "") {
+      raw.is_water_baptized = normalizeBoolean(raw.is_water_baptized);
+    } else {
+      delete raw.is_water_baptized;
+    }
+    if (
+      typeof raw.is_holy_spirit_baptized === "string" &&
+      raw.is_holy_spirit_baptized !== ""
+    ) {
+      raw.is_holy_spirit_baptized = normalizeBoolean(raw.is_holy_spirit_baptized);
+    } else {
+      delete raw.is_holy_spirit_baptized;
+    }
     if (typeof raw.primary_phone === "string") raw.primary_phone = raw.primary_phone.replace(/\s+/g, " ").trim();
 
     const parsed = memberImportRowSchema.safeParse(raw);
     if (parsed.success) {
-      valid.push(parsed.data);
+      const providedFields = Object.entries(raw)
+        .filter(([, value]) => value !== "" && value !== undefined)
+        .map(([field]) => field)
+        .filter((field): field is keyof MemberImportRow =>
+          Object.prototype.hasOwnProperty.call(memberImportRowSchema.shape, field),
+        );
+      valid.push({ values: parsed.data, providedFields });
     } else {
       const flat = parsed.error.flatten().fieldErrors;
       const messages = Object.entries(flat).map(

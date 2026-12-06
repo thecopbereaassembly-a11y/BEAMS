@@ -55,7 +55,7 @@ export function AddUserForm({
                   type="checkbox"
                   name="role_keys"
                   value={r.key}
-                  defaultChecked={r.key === "secretary"}
+                  defaultChecked={r.key === "member"}
                   className="h-4 w-4 rounded border-border accent-primary"
                 />
                 <span>{r.name}</span>

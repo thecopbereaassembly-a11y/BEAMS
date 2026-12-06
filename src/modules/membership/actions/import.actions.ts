@@ -3,7 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/lib/auth/context";
 import { ForbiddenError } from "@/shared/rbac/can";
-import { memberImportRowSchema } from "../schemas/member-import.schema";
+import {
+  memberImportRowSchema,
+  type MemberImportRow,
+} from "../schemas/member-import.schema";
 import { parseMemberWorkbook, type RowError } from "../services/import.service";
 import { importMembers, type ImportOutcome } from "../services/membership.service";
 
@@ -27,6 +30,17 @@ export interface ImportState {
   /** Validated rows serialized for the commit step (avoids re-uploading). */
   validJson?: string;
   result?: ImportOutcome;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isMemberImportField(field: unknown): field is keyof MemberImportRow {
+  return (
+    typeof field === "string" &&
+    Object.prototype.hasOwnProperty.call(memberImportRowSchema.shape, field)
+  );
 }
 
 export async function previewImportAction(
@@ -95,7 +109,17 @@ export async function commitImportAction(
   try {
     const arr = JSON.parse(validJson);
     if (!Array.isArray(arr)) throw new Error("bad payload");
-    rows = arr.map((r) => memberImportRowSchema.parse(r));
+    rows = arr.map((entry) => {
+      if (!isRecord(entry) || !Array.isArray(entry.providedFields)) {
+        throw new Error("bad row");
+      }
+      const providedFields = entry.providedFields;
+      if (!providedFields.every(isMemberImportField)) throw new Error("bad fields");
+      return {
+        values: memberImportRowSchema.parse(entry.values),
+        providedFields,
+      };
+    });
   } catch {
     return { error: "The import data was invalid. Please preview the file again." };
   }

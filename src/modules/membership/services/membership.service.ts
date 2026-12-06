@@ -1,10 +1,15 @@
 import "server-only";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type { AuthContext } from "@/shared/rbac/can";
 import { requirePermission } from "@/shared/rbac/can";
 import { AppError, err, ok, type Result } from "@/shared/errors/result";
+import type { TablesUpdate } from "@/shared/types/database.types";
 import type { MemberFormValues, MemberListQuery } from "../schemas/member.schema";
+import type { MemberImportRow } from "../schemas/member-import.schema";
 import * as repo from "../repositories/member.repository";
 import type { Member } from "../repositories/member.repository";
+import type { ParsedMemberImportRow } from "./import.service";
+import { MemberImportMatcher } from "./member-import-matcher";
 
 /**
  * Membership business rules. Framework-agnostic: no React, no Next — so it can
@@ -113,45 +118,71 @@ export async function createMember(
 
 export interface ImportOutcome {
   inserted: number;
+  updated: number;
   skipped: number;
   skippedDetail: { name: string; reason: string }[];
 }
 
 /**
- * Bulk-insert already-validated rows (see import.service.parseMemberWorkbook).
- * Duplicates are SKIPPED rather than errored, so re-running a partly-imported
- * file is safe: a row is a duplicate if its Member No, phone, or email already
- * exists in the assembly — or repeats earlier in the same file. Each insert
- * still writes its status-history row, exactly like a single add.
+ * Insert new members and update existing ones using stable spreadsheet
+ * identifiers. Conflicting identifiers are skipped rather than risking an
+ * update to the wrong person.
  */
 export async function importMembers(
   ctx: AuthContext,
-  rows: (MemberFormValues & { member_no?: string })[],
+  rows: ParsedMemberImportRow[],
 ): Promise<Result<ImportOutcome>> {
   requirePermission(ctx, "member.write");
   if (!ctx.assemblyId) return err(AppError.forbidden("No active assembly"));
 
-  const existing = await repo.listMemberIdentifiers(ctx.assemblyId);
-  const seenNos = new Set(existing.map((m) => m.member_no?.trim().toLowerCase()).filter(Boolean));
-  const seenPhones = new Set(existing.map((m) => normalizeGhanaPhone(m.primary_phone ?? undefined)).filter(Boolean));
-  const seenEmails = new Set(existing.map((m) => m.primary_email?.trim().toLowerCase()).filter(Boolean));
+  const existing = await repo.listMembersForImport(ctx.assemblyId);
+  const membersById = new Map(existing.map((member) => [member.id, member]));
+  const matcher = new MemberImportMatcher(existing, (phone) =>
+    normalizeGhanaPhone(phone ?? undefined),
+  );
+  let admin: ReturnType<typeof createAdminClient> | undefined;
 
-  const outcome: ImportOutcome = { inserted: 0, skipped: 0, skippedDetail: [] };
+  const outcome: ImportOutcome = { inserted: 0, updated: 0, skipped: 0, skippedDetail: [] };
 
-  for (const row of rows) {
+  for (const imported of rows) {
+    const row = imported.values;
     const name = `${row.first_name} ${row.last_name}`.trim();
-    const no = row.member_no?.trim().toLowerCase();
-    const phone = normalizeGhanaPhone(row.primary_phone);
-    const email = row.primary_email?.trim().toLowerCase();
+    const match = matcher.match(row);
 
-    let reason: string | null = null;
-    if (no && seenNos.has(no)) reason = `Member No "${row.member_no}" already exists`;
-    else if (phone && seenPhones.has(phone)) reason = `Phone already on file`;
-    else if (email && seenEmails.has(email)) reason = `Email already on file`;
-
-    if (reason) {
+    if (match.kind === "conflict") {
       outcome.skipped++;
-      outcome.skippedDetail.push({ name: name || "(unnamed)", reason });
+      outcome.skippedDetail.push({
+        name: name || "(unnamed)",
+        reason: "Member No, phone, or email match different member records",
+      });
+      continue;
+    }
+
+    if (match.kind === "match") {
+      const previous = membersById.get(match.memberId);
+      if (!previous) throw new Error("Matched member disappeared during import.");
+
+      const member = await repo.updateMemberRow(
+        ctx.assemblyId,
+        previous.id,
+        buildImportMemberUpdate(imported, ctx.userId),
+      );
+      await syncImportedOccupation(ctx.assemblyId, member.id, imported, ctx.userId);
+      if (previous.current_status !== member.current_status) {
+        await repo.insertStatusHistory({
+          assembly_id: ctx.assemblyId,
+          member_id: member.id,
+          status: member.current_status,
+          reason: `Changed from ${previous.current_status} during spreadsheet import`,
+          created_by: ctx.userId,
+        });
+      }
+
+      if (!admin) admin = createAdminClient();
+      await syncLinkedAccountName(admin, member);
+      membersById.set(member.id, member);
+      matcher.upsert(member);
+      outcome.updated++;
       continue;
     }
 
@@ -162,22 +193,85 @@ export async function importMembers(
       created_by: ctx.userId,
       updated_by: ctx.userId,
     });
+    await syncImportedOccupation(ctx.assemblyId, member.id, imported, ctx.userId);
     await repo.insertStatusHistory({
       assembly_id: ctx.assemblyId,
       member_id: member.id,
-      status: row.current_status,
+      status: member.current_status,
       reason: "Imported from spreadsheet",
       created_by: ctx.userId,
     });
-
-    // Reserve identifiers so later rows in the same file can't duplicate them.
-    if (no) seenNos.add(no);
-    if (phone) seenPhones.add(phone);
-    if (email) seenEmails.add(email);
+    membersById.set(member.id, member);
+    matcher.upsert(member);
     outcome.inserted++;
   }
 
   return ok(outcome);
+}
+
+export function buildImportMemberUpdate(
+  imported: ParsedMemberImportRow,
+  actorId: string,
+): TablesUpdate<"member"> {
+  const row = imported.values;
+  const fullRow = { ...toRow(row), member_no: row.member_no ?? null };
+  const provided = new Set<keyof MemberImportRow>(imported.providedFields);
+  const updates: TablesUpdate<"member"> = {
+    updated_by: actorId,
+  };
+
+  if (provided.has("member_no")) updates.member_no = fullRow.member_no;
+  if (provided.has("first_name")) updates.first_name = fullRow.first_name;
+  if (provided.has("middle_name")) updates.middle_name = fullRow.middle_name;
+  if (provided.has("last_name")) updates.last_name = fullRow.last_name;
+  if (provided.has("preferred_name")) updates.preferred_name = fullRow.preferred_name;
+  if (provided.has("gender")) updates.gender = fullRow.gender;
+  if (provided.has("date_of_birth")) updates.date_of_birth = fullRow.date_of_birth;
+  if (provided.has("marital_status")) updates.marital_status = fullRow.marital_status;
+  if (provided.has("wedding_anniversary")) updates.wedding_anniversary = fullRow.wedding_anniversary;
+  if (provided.has("primary_phone")) updates.primary_phone = fullRow.primary_phone;
+  if (provided.has("primary_email")) updates.primary_email = fullRow.primary_email;
+  if (provided.has("residential_address")) updates.residential_address = fullRow.residential_address;
+  if (provided.has("gps_address")) updates.gps_address = fullRow.gps_address;
+  if (provided.has("landmark")) updates.landmark = fullRow.landmark;
+  if (provided.has("current_status")) updates.current_status = fullRow.current_status;
+  if (provided.has("joined_on")) updates.joined_on = fullRow.joined_on;
+  if (provided.has("home_cell_id")) updates.home_cell_id = fullRow.home_cell_id;
+  if (provided.has("is_water_baptized")) updates.is_water_baptized = fullRow.is_water_baptized;
+  if (provided.has("is_holy_spirit_baptized")) updates.is_holy_spirit_baptized = fullRow.is_holy_spirit_baptized;
+  if (provided.has("notes_summary")) updates.notes_summary = fullRow.notes_summary;
+
+  return updates;
+}
+
+async function syncImportedOccupation(
+  assemblyId: string,
+  memberId: string,
+  imported: ParsedMemberImportRow,
+  actorId: string,
+): Promise<void> {
+  const { values, providedFields } = imported;
+  const occupation: { job_title?: string; employer?: string } = {};
+  if (providedFields.includes("occupation_title")) {
+    occupation.job_title = values.occupation_title ?? "";
+  }
+  if (providedFields.includes("employer")) {
+    occupation.employer = values.employer ?? "";
+  }
+  if (Object.keys(occupation).length === 0) return;
+  await repo.updateCurrentOccupation(assemblyId, memberId, occupation, actorId);
+}
+
+async function syncLinkedAccountName(
+  admin: ReturnType<typeof createAdminClient>,
+  member: Member,
+): Promise<void> {
+  const { error } = await admin
+    .from("app_user")
+    .update({ full_name: displayName(member) })
+    .eq("member_id", member.id);
+
+  if (error) throw new Error(`Could not sync the linked account name: ${error.message}`);
 }
 
 export async function updateMember(

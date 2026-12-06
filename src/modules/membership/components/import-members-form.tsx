@@ -20,19 +20,20 @@ function SubmitButton({ idle, busy, ...rest }: { idle: string; busy: string } & 
   );
 }
 
-export function ImportMembersForm() {
+export function ImportMembersForm({ canManageUsers }: { canManageUsers: boolean }) {
   const [preview, previewAction] = useActionState<ImportState, FormData>(previewImportAction, {});
   const [commit, commitAction] = useActionState<ImportState, FormData>(commitImportAction, {});
 
   // Once imported, show the outcome and nothing else.
   if (commit.result) {
-    const { inserted, skipped, skippedDetail } = commit.result;
+    const { inserted, updated, skipped, skippedDetail } = commit.result;
     return (
       <Card className="border-success/40 bg-success/5 p-5">
         <h2 className="text-base font-semibold text-success">Import complete</h2>
         <p className="mt-1 text-sm">
-          <strong>{inserted}</strong> {inserted === 1 ? "member" : "members"} added
-          {skipped > 0 && <> · <strong>{skipped}</strong> skipped as duplicates</>}.
+          <strong>{inserted}</strong> {inserted === 1 ? "member" : "members"} added ·{" "}
+          <strong>{updated}</strong> updated
+          {skipped > 0 && <> · <strong>{skipped}</strong> skipped because identifiers conflicted</>}.
         </p>
         {skippedDetail.length > 0 && (
           <div className="mt-3">
@@ -50,6 +51,17 @@ export function ImportMembersForm() {
           <Link href="/members" className={buttonVariants({ size: "sm" })}>
             View members
           </Link>
+          {canManageUsers && (
+            <>
+              <p className="mt-4 basis-full text-sm">
+                To give an imported member a login, add them from Users using the same email
+                address. The account will link to this member record and show a temporary password.
+              </p>
+              <Link href="/admin/users" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                Set up member logins
+              </Link>
+            </>
+          )}
           <Link href="/members/import" className={buttonVariants({ variant: "outline", size: "sm" })}>
             Import another file
           </Link>
@@ -147,8 +159,8 @@ export function ImportMembersForm() {
                 busy="Importing…"
               />
               <p className="mt-2 text-xs text-muted-foreground">
-                Duplicates (matching Member No, phone, or email already on file) are skipped
-                automatically, so re-running is safe.
+                Matching Member No, phone, or email updates the existing member; blank cells
+                keep existing details. Conflicting matches are skipped.
               </p>
             </form>
           ) : (

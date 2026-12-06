@@ -32,9 +32,9 @@ export default async function ImportMembersPage() {
       </Link>
       <PageHeader
         title="Import members from Excel"
-        description="Bring in members you already have in a spreadsheet — no need to retype them."
+        description="Add members from a spreadsheet or update records already in the system. Matching records stay linked to member accounts."
       />
-      <ImportMembersForm />
+      <ImportMembersForm canManageUsers={can(ctx, "user.manage")} />
     </div>
   );
 }

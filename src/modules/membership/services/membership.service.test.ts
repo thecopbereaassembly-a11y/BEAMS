@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { normalizeGhanaPhone, displayName, ageFrom } from "./membership.service";
+import {
+  normalizeGhanaPhone,
+  displayName,
+  ageFrom,
+  buildImportMemberUpdate,
+} from "./membership.service";
+import { memberImportRowSchema } from "../schemas/member-import.schema";
 
 describe("normalizeGhanaPhone", () => {
   it.each([
@@ -59,5 +65,44 @@ describe("ageFrom", () => {
 
   it("returns null for an unparseable date", () => {
     expect(ageFrom("not-a-date", now)).toBeNull();
+  });
+});
+
+describe("buildImportMemberUpdate", () => {
+  it("does not overwrite values from blank or absent spreadsheet cells", () => {
+    const values = memberImportRowSchema.parse({
+      first_name: "Ama",
+      last_name: "Owusu",
+      primary_email: "",
+    });
+
+    expect(
+      buildImportMemberUpdate(
+        { values, providedFields: ["first_name", "last_name"] },
+        "admin-id",
+      ),
+    ).toEqual({
+      updated_by: "admin-id",
+      first_name: "Ama",
+      last_name: "Owusu",
+    });
+  });
+
+  it("applies explicit false values from populated boolean cells", () => {
+    const values = memberImportRowSchema.parse({
+      first_name: "Ama",
+      last_name: "Owusu",
+      is_water_baptized: false,
+    });
+
+    expect(
+      buildImportMemberUpdate(
+        {
+          values,
+          providedFields: ["first_name", "last_name", "is_water_baptized"],
+        },
+        "admin-id",
+      ),
+    ).toMatchObject({ is_water_baptized: false });
   });
 });

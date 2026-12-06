@@ -101,7 +101,8 @@ export default async function UsersPage() {
         <p className="mt-0.5 text-xs text-muted-foreground">
           Most people should use the public sign-up page. Use this for someone
           who can&apos;t — it creates their login with the roles you choose and gives
-          you a temporary password to pass on.
+          you a temporary password to pass on. To link an imported member, use the
+          email address on their member record; the Member role is selected by default.
         </p>
         <div className="mt-4">
           <AddUserForm action={createUserAction} roles={roles} />

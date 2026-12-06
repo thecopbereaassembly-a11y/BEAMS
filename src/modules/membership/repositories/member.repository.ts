@@ -4,6 +4,10 @@ import type { Tables, TablesInsert, TablesUpdate } from "@/shared/types/database
 import type { MemberListQuery } from "../schemas/member.schema";
 
 export type Member = Tables<"member">;
+export type MemberImportRecord = Pick<
+  Member,
+  "id" | "member_no" | "primary_phone" | "primary_email" | "current_status"
+>;
 
 /**
  * Data access for members. The ONLY place membership queries touch Supabase
@@ -110,6 +114,44 @@ export async function updateMemberRow(
   return data;
 }
 
+export async function updateCurrentOccupation(
+  assemblyId: string,
+  memberId: string,
+  values: { job_title?: string; employer?: string },
+  actorId: string,
+): Promise<void> {
+  const supabase = await createClient();
+  const { data: current, error: findError } = await supabase
+    .from("member_occupation")
+    .select("id")
+    .eq("assembly_id", assemblyId)
+    .eq("member_id", memberId)
+    .eq("is_current", true)
+    .is(SOFT_DELETE_FILTER, null)
+    .maybeSingle();
+
+  if (findError) throw new Error(`Failed to load member occupation: ${findError.message}`);
+
+  if (current) {
+    const { error } = await supabase
+      .from("member_occupation")
+      .update({ ...values, updated_by: actorId })
+      .eq("id", current.id);
+    if (error) throw new Error(`Failed to update member occupation: ${error.message}`);
+    return;
+  }
+
+  const { error } = await supabase.from("member_occupation").insert({
+    ...values,
+    assembly_id: assemblyId,
+    member_id: memberId,
+    is_current: true,
+    created_by: actorId,
+    updated_by: actorId,
+  });
+  if (error) throw new Error(`Failed to create member occupation: ${error.message}`);
+}
+
 /** Soft delete — sets deleted_at, never removes the row (docs/05 §1). */
 export async function softDeleteMember(
   assemblyId: string,
@@ -160,14 +202,14 @@ export async function countMembersByStatus(
   }, {});
 }
 
-/** Existing identifiers in an assembly — used to skip duplicates on import. */
-export async function listMemberIdentifiers(
+/** Existing members in an assembly — used to match spreadsheet imports safely. */
+export async function listMembersForImport(
   assemblyId: string,
-): Promise<{ member_no: string | null; primary_phone: string | null; primary_email: string | null }[]> {
+): Promise<MemberImportRecord[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("member")
-    .select("member_no, primary_phone, primary_email")
+    .select("id, member_no, primary_phone, primary_email, current_status")
     .eq("assembly_id", assemblyId)
     .is(SOFT_DELETE_FILTER, null);
 

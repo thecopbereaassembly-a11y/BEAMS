@@ -27,12 +27,29 @@ describe("parseMemberWorkbook", () => {
     expect(result.unmappedHeaders).toContain("Favourite Colour");
     expect(result.mappedFields).toEqual(expect.arrayContaining(["first_name", "last_name"]));
 
-    const kwame = result.valid[0]!;
+    const kwame = result.valid[0]!.values;
     expect(kwame.first_name).toBe("Kwame");
     expect(kwame.gender).toBe("male");
     expect(kwame.current_status).toBe("new_convert");
     expect(kwame.date_of_birth).toBe("1990-04-12"); // day-first parsed
     expect(kwame.is_water_baptized).toBe(true);
+  });
+
+  it("tracks non-empty columns so imports can merge without clearing blank fields", async () => {
+    const buf = await makeWorkbook(
+      ["First Name", "Last Name", "Email", "Water Baptized", "Status"],
+      [
+        ["Ama", "Owusu", "", "No", ""],
+      ],
+    );
+    const result = await parseMemberWorkbook(buf);
+    const row = result.valid[0]!;
+
+    expect(row.values.current_status).toBe("member");
+    expect(row.values.is_water_baptized).toBe(false);
+    expect(row.providedFields).toContain("is_water_baptized");
+    expect(row.providedFields).not.toContain("primary_email");
+    expect(row.providedFields).not.toContain("current_status");
   });
 
   it("collects per-row errors for invalid values and skips blank rows", async () => {
@@ -65,6 +82,6 @@ describe("parseMemberWorkbook", () => {
     expect(result.mappedFields).toEqual(expect.arrayContaining(["first_name", "last_name", "member_no"]));
     expect(result.errors).toHaveLength(0);
     expect(result.valid).toHaveLength(1);
-    expect(result.valid[0]!.member_no).toBe("BEA-001");
+    expect(result.valid[0]!.values.member_no).toBe("BEA-001");
   });
 });
