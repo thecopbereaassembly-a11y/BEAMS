@@ -85,9 +85,9 @@ export function AttendanceChart({ data }: { data: AttendancePoint[] }) {
               type="monotone"
               dataKey="present"
               name="Present"
-              stroke="hsl(var(--primary))"
+              stroke="hsl(var(--success))"
               strokeWidth={2.5}
-              dot={{ r: 3, fill: "hsl(var(--primary))" }}
+              dot={{ r: 3, fill: "hsl(var(--success))" }}
               activeDot={{ r: 5 }}
             />
           </LineChart>
@@ -118,8 +118,8 @@ export function GrowthChart({ data }: { data: GrowthPoint[] }) {
           <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
             <defs>
               <linearGradient id="growthFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.35} />
-                <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0.02} />
+                <stop offset="0%" stopColor="hsl(var(--info))" stopOpacity={0.3} />
+                <stop offset="100%" stopColor="hsl(var(--info))" stopOpacity={0.02} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
@@ -130,7 +130,7 @@ export function GrowthChart({ data }: { data: GrowthPoint[] }) {
               type="monotone"
               dataKey="total"
               name="Members"
-              stroke="hsl(var(--primary))"
+              stroke="hsl(var(--info))"
               strokeWidth={2.5}
               fill="url(#growthFill)"
             />
